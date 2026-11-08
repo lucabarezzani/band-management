@@ -4,12 +4,14 @@ import java.time.Instant;
 import java.util.UUID;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
@@ -26,10 +28,10 @@ public class User {
     @Column (name = "user_id")
     private UUID id;
 
-    @Column (nullable = false, name = "email", length = 100)
+    @Column (nullable = false, length = 100)
     private String email;
 
-    @Column (nullable = false, name = "password", length = 100)
+    @Column (nullable = false, length = 100)
     private String password;
 
     @Column (nullable = false, name = "first_name", length = 50) // 50 per gestire doppi nomi
@@ -38,7 +40,7 @@ public class User {
     @Column (nullable = false, name = "last_name", length = 50) // 50 per gestire doppi cognomi
     private String lastName;
 
-    @Column (nullable = true, name = "phone", length = 13) // prefisso internazionale + numero
+    @Column (nullable = true, length = 13) // prefisso internazionale + numero
     private String phone;
 
     @Column (nullable = true, name = "avatar_url") // nullable perché prevedo di poterla caricare successivamente
@@ -51,15 +53,19 @@ public class User {
     @CreationTimestamp 
     private Instant registeredAt;
 
-    @Column(nullable = false, name = "role")
+    @Column(name = "updated_at")
+    @UpdateTimestamp 
+    private Instant updatedAt;
+
+    @Column(nullable = false)
     @Enumerated (EnumType.STRING)
     private ApplicationRoleEnum role;
 
-    @Column (nullable = false, name = "active")
+    @Column (nullable = false)
     private Boolean active;
 
-    @ManyToOne (cascade = CascadeType.PERSIST)
-    @JoinColumn (nullable = true, name = "instrument") // nullable perché un utente potrebbe non suonare (vedi il maestro o l'admin)
+    @ManyToOne (cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
+    @JoinColumn (nullable = true, name = "instrument_id") // nullable perché un utente potrebbe non suonare (vedi il maestro o l'admin)
     private Instrument instrument;
 
     @Column (nullable = false, name = "section_order")
@@ -69,7 +75,7 @@ public class User {
     public User() {}
 
     public User(String email, String password, String firstName, String lastName, String phone,
-            String avatarUrl, String avatarPublicId, Instant registeredAt, ApplicationRoleEnum role, Boolean active,
+            String avatarUrl, String avatarPublicId, ApplicationRoleEnum role, Boolean active,
             Instrument instrument, int sectionOrder) {
         this.email = email;
         this.password = password;
@@ -78,7 +84,6 @@ public class User {
         this.phone = phone;
         this.avatarUrl = avatarUrl;
         this.avatarPublicId = avatarPublicId;
-        this.registeredAt = registeredAt;
         this.role = role;
         this.active = active;
         this.instrument = instrument;
@@ -149,8 +154,8 @@ public class User {
         return registeredAt;
     }
 
-    public void setRegisteredAt(Instant registeredAt) {
-        this.registeredAt = registeredAt;
+    public Instant getUpdatedAt() {
+        return updatedAt;
     }
 
     public ApplicationRoleEnum getRole() {
@@ -183,5 +188,14 @@ public class User {
 
     public void setSectionOrder(int sectionOrder) {
         this.sectionOrder = sectionOrder;
+    }
+
+    @Override
+    // @TODO: togliere la password!
+    public String toString() {
+        return "User [id=" + id + ", email=" + email + ", password=" + password + ", firstName=" + firstName
+                + ", lastName=" + lastName + ", phone=" + phone + ", avatarUrl=" + avatarUrl + ", avatarPublicId="
+                + avatarPublicId + ", registeredAt=" + registeredAt + ", updatedAt=" + updatedAt + ", role=" + role
+                + ", active=" + active + ", instrument=" + instrument + ", sectionOrder=" + sectionOrder + "]";
     }
 }

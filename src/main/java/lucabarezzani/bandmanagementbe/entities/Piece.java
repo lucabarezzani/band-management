@@ -3,6 +3,9 @@ package lucabarezzani.bandmanagementbe.entities;
 import java.time.Instant;
 import java.util.UUID;
 
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -17,13 +20,13 @@ public class Piece {
     @Column (name = "piece_id")
     private UUID id;
 
-    @Column (nullable = false, name = "title")
+    @Column (nullable = false)
     private String title;
 
-    @Column (nullable = false, name = "composer")
+    @Column (nullable = false)
     private String composer;
 
-    @Column (nullable = false, name = "arranger")
+    @Column (nullable = false)
     private String arranger;
 
     @Column (nullable = false, name = "duration_seconds")
@@ -35,11 +38,13 @@ public class Piece {
     @Column (nullable = false, name = "score_public_id")
     private String scorePublicId;
 
-    @Column (nullable = false, name = "created_at")
-    Instant createdAt;
+    @Column (name = "created_at", updatable = false)
+    @CreationTimestamp 
+    private Instant createdAt;
 
-    @Column (nullable = false, name = "updated_at")
-    Instant updatedAt;
+    @Column (name = "updated_at")
+    @UpdateTimestamp 
+    private Instant updatedAt;
 
     public Piece() {}
 
@@ -110,15 +115,14 @@ public class Piece {
         return createdAt;
     }
 
-    public void setCreatedAt(Instant createdAt) {
-        this.createdAt = createdAt;
-    }
-
     public Instant getUpdatedAt() {
         return updatedAt;
     }
 
-    public void setUpdatedAt(Instant updatedAt) {
-        this.updatedAt = updatedAt;
+    @Override
+    public String toString() {
+        return "Piece [id=" + id + ", title=" + title + ", composer=" + composer + ", arranger=" + arranger
+                + ", duration=" + duration + ", scoreUrl=" + scoreUrl + ", scorePublicId=" + scorePublicId
+                + ", createdAt=" + createdAt + ", updatedAt=" + updatedAt + "]";
     }
 }

@@ -3,8 +3,13 @@ package lucabarezzani.bandmanagementbe.entities;
 import java.time.Instant;
 import java.util.UUID;
 
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
@@ -17,43 +22,42 @@ public class Part {
     @Id 
     @GeneratedValue 
     @Column(name = "part_id")
-    UUID id;
+    private UUID id;
 
-    @ManyToOne 
-    @JoinColumn (nullable = false, name = "piece")
-    Piece piece;
+    @ManyToOne (cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
+    @JoinColumn (nullable = false, name = "piece_id")
+    private Piece piece;
 
-    @ManyToOne 
-    @JoinColumn (nullable = false, name = "instrument")
-    Instrument instrument;
-
-    @Column (nullable = false, name = "voice")
-    int voice;
+    @ManyToOne (cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
+    @JoinColumn (nullable = false, name = "instrument_id")
+    private Instrument instrument;
+ 
+    @Column (nullable = false)
+    private int voice;
 
     @Column (nullable = false, name = "pdf_url")
-    String pdfUrl;
+    private String pdfUrl;
 
     @Column (nullable = false, name = "pdf_public_id")
-    String pdfPublicId;
+    private String pdfPublicId;
 
-    @Column (nullable = false, name = "created_at")
-    Instant createdAt;
+    @Column (name = "created_at", updatable = false)
+    @CreationTimestamp 
+    private Instant createdAt;
 
-    @Column (nullable = false, name = "updated_at")
-    Instant updatedAt;
+    @Column (name = "updated_at")
+    @UpdateTimestamp 
+    private Instant updatedAt;
 
     public Part(){}
 
-    public Part(UUID id, Piece piece, Instrument instrument, int voice, String pdfUrl, String pdfPublicId,
-            Instant createdAt, Instant updatedAt) {
+    public Part(UUID id, Piece piece, Instrument instrument, int voice, String pdfUrl, String pdfPublicId) {
         this.id = id;
         this.piece = piece;
         this.instrument = instrument;
         this.voice = voice;
         this.pdfUrl = pdfUrl;
         this.pdfPublicId = pdfPublicId;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
     }
 
     public UUID getId() {
@@ -104,15 +108,15 @@ public class Part {
         return createdAt;
     }
 
-    public void setCreatedAt(Instant createdAt) {
-        this.createdAt = createdAt;
-    }
-
     public Instant getUpdatedAt() {
         return updatedAt;
     }
 
-    public void setUpdatedAt(Instant updatedAt) {
-        this.updatedAt = updatedAt;
+    @Override
+    public String toString() {
+        return "Part [id=" + id + ", piece=" + piece + ", instrument=" + instrument + ", voice=" + voice + ", pdfUrl="
+                + pdfUrl + ", pdfPublicId=" + pdfPublicId + ", createdAt=" + createdAt + ", updatedAt=" + updatedAt
+                + "]";
     }
+
 }

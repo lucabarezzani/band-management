@@ -5,6 +5,7 @@ import java.time.Instant;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
@@ -23,16 +24,16 @@ public class PartAssignment {
     private PartAssignmentId id = new PartAssignmentId();
     
     @MapsId("userId")
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
     @JoinColumn (name ="user_id")
     private User user;
 
     @MapsId("pieceId")
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
     @JoinColumn (name ="piece_id", nullable = false)
     private Piece piece;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
     @JoinColumn (name ="part_id")
     private Part part;
 
@@ -42,6 +43,7 @@ public class PartAssignment {
     @Column (name = "created_at", updatable = false)
     @CreationTimestamp 
     private Instant createdAt;
+
 
     @Column (name = "updated_at")
     @UpdateTimestamp 
@@ -91,5 +93,11 @@ public class PartAssignment {
     public void reassign(Part newPart) { // il maestro cambia l'assegnazione
         this.part = newPart;
         this.confirm();
+    }
+
+    @Override
+    public String toString() {
+        return "PartAssignment [id=" + id + ", user=" + user + ", piece=" + piece + ", part=" + part + ", auto=" + auto
+                + ", createdAt=" + createdAt + ", updatedAt=" + updatedAt + "]";
     }
 }
