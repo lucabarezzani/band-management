@@ -15,7 +15,8 @@ import lucabarezzani.bandmanagementbe.utils.SectionEnum;
 @Table(name = "instruments") 
 public class Instrument {
     @Id
-    @GeneratedValue 
+    @GeneratedValue
+    @Column(name = "instrument_id")
     private UUID id;
 
     @Column(nullable = false, unique = true, length =30)
@@ -24,4 +25,37 @@ public class Instrument {
     @Column (nullable = false)
     @Enumerated (EnumType.STRING)
     private SectionEnum section;
+
+    
+    public Instrument() {}
+
+    public Instrument(String name, SectionEnum section) {
+        this.name = name;
+        this.section = section;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public SectionEnum getSection() {
+        return section;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setSection(SectionEnum section) {
+        this.section = section;
+    }
+
+    @Override
+    public String toString() {
+        return "Instrument [id=" + id + ", name=" + name + ", section=" + section + "]";
+    }
 }
