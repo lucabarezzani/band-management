@@ -9,7 +9,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import lucabarezzani.bandmanagementbe.utils.SectionEnum;
+import lucabarezzani.bandmanagementbe.utils.enums.SectionEnum;
 
 @Entity
 @Table(name = "instruments") 

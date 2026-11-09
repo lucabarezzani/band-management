@@ -1,4 +1,4 @@
-package lucabarezzani.bandmanagementbe.utils;
+package lucabarezzani.bandmanagementbe.utils.enums;
 
 public enum ApplicationRoleEnum {
     ADMIN,

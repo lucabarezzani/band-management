@@ -17,7 +17,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import lucabarezzani.bandmanagementbe.utils.ApplicationRoleEnum;
+import lucabarezzani.bandmanagementbe.utils.enums.ApplicationRoleEnum;
 
 @Entity 
 @Table (name = "users")
