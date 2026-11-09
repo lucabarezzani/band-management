@@ -1,4 +1,4 @@
-package lucabarezzani.bandmanagementbe.entities.repositories;
+package lucabarezzani.bandmanagementbe.repositories;
 
 import java.util.UUID;
 
