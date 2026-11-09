@@ -10,7 +10,8 @@ import jakarta.persistence.Embeddable;
 /**
  * 
  * PartAssignmentId
- * Classe utile per mappare la doppia chiave primaria nella tabella PartAssignment
+ * Classe utile per mappare la doppia chiave primaria nella tabella PartAssignment.
+ * La chiave si compone di pieceId invece che partId perché se usassi partId, potrei avere 2 parti per lo stesso pezzo, invece ne ho solo una
  */
 @Embeddable 
 public class PartAssignmentId implements Serializable {
