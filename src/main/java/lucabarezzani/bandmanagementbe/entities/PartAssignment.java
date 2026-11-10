@@ -3,6 +3,8 @@ package lucabarezzani.bandmanagementbe.entities;
 import java.time.Instant;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import jakarta.persistence.CascadeType;
@@ -24,16 +26,19 @@ public class PartAssignment {
     private PartAssignmentId id = new PartAssignmentId();
     
     @MapsId("userId")
-    @ManyToOne(cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn (name ="user_id")
     private User user;
 
     @MapsId("pieceId")
-    @ManyToOne(cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn (name ="piece_id", nullable = false)
     private Piece piece;
 
-    @ManyToOne(cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn (name ="part_id")
     private Part part;
 
@@ -97,7 +102,12 @@ public class PartAssignment {
 
     @Override
     public String toString() {
-        return "PartAssignment [id=" + id + ", user=" + user + ", piece=" + piece + ", part=" + part + ", auto=" + auto
-                + ", createdAt=" + createdAt + ", updatedAt=" + updatedAt + "]";
+        return "PartAssignment [id=" + id + 
+        ", user=" + (user != null ? user.getId() : null) + 
+        ", piece=" + (piece != null ? piece.getId() : null) + 
+        ", part=" + (part != null ? part.getId() : null) + 
+        ", auto=" + auto + 
+        ", createdAt=" + createdAt + 
+        ", updatedAt=" + updatedAt + "]";
     }
 }

@@ -4,6 +4,8 @@ import java.time.Instant;
 import java.util.UUID;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import jakarta.persistence.CascadeType;
@@ -24,11 +26,13 @@ public class Part {
     @Column(name = "part_id")
     private UUID id;
 
-    @ManyToOne (cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
+    @ManyToOne (fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn (nullable = false, name = "piece_id")
     private Piece piece;
 
-    @ManyToOne (cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
+    @ManyToOne (fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn (nullable = false, name = "instrument_id")
     private Instrument instrument;
  
@@ -114,9 +118,12 @@ public class Part {
 
     @Override
     public String toString() {
-        return "Part [id=" + id + ", piece=" + piece + ", instrument=" + instrument + ", voice=" + voice + ", pdfUrl="
-                + pdfUrl + ", pdfPublicId=" + pdfPublicId + ", createdAt=" + createdAt + ", updatedAt=" + updatedAt
-                + "]";
+        return "Part [id=" + id
+                + ", pieceId=" + (piece != null ? piece.getId() : null)
+                + ", instrumentId=" + (instrument != null ? instrument.getId() : null)
+                + ", voice=" + voice
+                + ", pdfUrl=" + pdfUrl
+                + ", createdAt=" + createdAt + "]";
     }
 
 }

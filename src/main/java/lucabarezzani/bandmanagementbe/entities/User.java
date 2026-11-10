@@ -4,6 +4,8 @@ import java.time.Instant;
 import java.util.UUID;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import jakarta.persistence.CascadeType;
@@ -28,6 +30,9 @@ public class User {
     @Column (name = "user_id")
     private UUID id;
 
+    @Column (nullable = false, length = 100, unique = true) // divido username da email perché la mail può essere condivisa (utenti vecchi che non hanno una mail)
+    private String username;
+
     @Column (nullable = false, length = 100)
     private String email;
 
@@ -40,7 +45,7 @@ public class User {
     @Column (nullable = false, name = "last_name", length = 50) // 50 per gestire doppi cognomi
     private String lastName;
 
-    @Column (nullable = true, length = 13) // prefisso internazionale + numero
+    @Column (nullable = true, length = 15) // prefisso internazionale + numero
     private String phone;
 
     @Column (nullable = true, name = "avatar_url") // nullable perché prevedo di poterla caricare successivamente
@@ -64,12 +69,13 @@ public class User {
     @Column (nullable = false)
     private Boolean active;
 
-    @ManyToOne (cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
+    @ManyToOne (fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn (nullable = true, name = "instrument_id") // nullable perché un utente potrebbe non suonare (vedi il maestro o l'admin)
     private Instrument instrument;
 
-    @Column (nullable = false, name = "section_order")
-    private int sectionOrder;
+    @Column (name = "section_order")
+    private Integer sectionOrder;
 
 
     public User() {}
@@ -191,11 +197,10 @@ public class User {
     }
 
     @Override
-    // @TODO: togliere la password!
     public String toString() {
-        return "User [id=" + id + ", email=" + email + ", password=" + password + ", firstName=" + firstName
+        return "User [id=" + id + ", email=" + email + ", firstName=" + firstName
                 + ", lastName=" + lastName + ", phone=" + phone + ", avatarUrl=" + avatarUrl + ", avatarPublicId="
                 + avatarPublicId + ", registeredAt=" + registeredAt + ", updatedAt=" + updatedAt + ", role=" + role
-                + ", active=" + active + ", instrument=" + instrument + ", sectionOrder=" + sectionOrder + "]";
+                + ", active=" + active + ", sectionOrder=" + sectionOrder + "]";
     }
 }

@@ -4,6 +4,8 @@ import java.time.Instant;
 import java.util.UUID;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import jakarta.persistence.CascadeType;
@@ -51,7 +53,8 @@ public abstract class Event {
     @Column(length = 400)
     private String notes;
 
-    @ManyToOne (cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
+    @ManyToOne (fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn (nullable = false, name = "created_by")
     private User createdBy;
 
@@ -168,5 +171,12 @@ public abstract class Event {
 
     public void setUpdated_at(Instant updated_at) {
         this.updated_at = updated_at;
+    }
+
+    @Override
+    public String toString() {
+        return "id=" + id + ", title=" + title + ", startsAt=" + startsAt
+                + ", meetingTime=" + meetingTime + ", location=" + location
+                + ", outdoor=" + outdoor;
     }
 }
