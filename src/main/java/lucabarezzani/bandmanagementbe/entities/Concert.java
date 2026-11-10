@@ -11,7 +11,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.PrimaryKeyJoinColumn;
 import jakarta.persistence.Table;
-import lucabarezzani.bandmanagementbe.utils.enums.ConcertUniformEnum;
+import lucabarezzani.bandmanagementbe.utils.enums.UniformEnum;
 import lucabarezzani.bandmanagementbe.utils.enums.SiaeStatusEnum;
 
 @Entity 
@@ -25,7 +25,7 @@ public class Concert extends Event {
 
     @Column(nullable = false)
     @Enumerated (EnumType.STRING)
-    private List<ConcertUniformEnum> uniform;
+    private List<UniformEnum> uniform;
 
     // @OneToMany (mappedBy = "concert_id")
     // @OrderBy ("position")
@@ -36,13 +36,13 @@ public class Concert extends Event {
 
     public Concert(String title, Instant startsAt, Instant meetingTime, String location, Double latitude,
             Double longitude, Boolean outdoor, String notes, User createdBy, SiaeStatusEnum siaeStatus,
-            List<ConcertUniformEnum> uniform) {
+            List<UniformEnum> uniform) {
         super(title, startsAt, meetingTime, location, latitude, longitude, outdoor, notes, createdBy);
         this.siaeStatus = siaeStatus;
         this.uniform = uniform;
     }
 
-    public Concert(SiaeStatusEnum siaeStatus, List<ConcertUniformEnum> uniform) {
+    public Concert(SiaeStatusEnum siaeStatus, List<UniformEnum> uniform) {
         this.siaeStatus = siaeStatus;
         this.uniform = uniform;
     }
@@ -55,11 +55,11 @@ public class Concert extends Event {
         this.siaeStatus = siaeStatus;
     }
 
-    public List<ConcertUniformEnum> getUniform() {
+    public List<UniformEnum> getUniform() {
         return uniform;
     }
 
-    public void setUniform(List<ConcertUniformEnum> uniform) {
+    public void setUniform(List<UniformEnum> uniform) {
         this.uniform = uniform;
     }
 
