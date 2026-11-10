@@ -3,20 +3,38 @@ package lucabarezzani.bandmanagementbe.entities;
 import java.time.Instant;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
 import lucabarezzani.bandmanagementbe.utils.ConcertPieceId;
 
 @Entity 
 @Table (name = "concert_pieces")
-public class ConcertPieces {
+public class ConcertPiece {
     
     @EmbeddedId 
     private ConcertPieceId id = new ConcertPieceId();
+
+    @MapsId("concertId")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    @JoinColumn (name ="concert_id", nullable = false)
+    private Concert concert;
+
+    @MapsId("pieceId")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    @JoinColumn (name ="piece_id", nullable = false)
+    private Piece piece;
 
     @Column (nullable = false)
     private int position;
@@ -29,9 +47,9 @@ public class ConcertPieces {
     @UpdateTimestamp 
     private Instant updatedAt;
 
-    public ConcertPieces() {}
+    public ConcertPiece() {}
 
-    public ConcertPieces(ConcertPieceId id, int position, Instant createdAt, Instant updatedAt) {
+    public ConcertPiece(ConcertPieceId id, int position, Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.position = position;
         this.createdAt = createdAt;
@@ -68,7 +86,7 @@ public class ConcertPieces {
 
     @Override
     public String toString() {
-        return "ConcertPieces [id=" + id + ", position=" + position + ", createdAt=" + createdAt + ", updatedAt="
+        return "ConcertPiece [id=" + id + ", position=" + position + ", createdAt=" + createdAt + ", updatedAt="
                 + updatedAt + "]";
     }
     

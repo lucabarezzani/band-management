@@ -13,6 +13,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lucabarezzani.bandmanagementbe.utils.enums.NotificationStatusEnum;
@@ -29,12 +30,12 @@ public class Notification {
 
     @ManyToOne 
     @OnDelete(action = OnDeleteAction.CASCADE)
-    @Column(nullable = false, name = "user_id")
+    @JoinColumn (nullable = false, name = "user_id")
     private User user;
 
     @ManyToOne 
     @OnDelete(action = OnDeleteAction.CASCADE)
-    @Column(nullable = false, name = "event_id")
+    @JoinColumn (nullable = false, name = "event_id")
     private Event event;
 
     @Column(nullable = false)

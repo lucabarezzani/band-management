@@ -13,23 +13,23 @@ import lucabarezzani.bandmanagementbe.utils.enums.SectionEnum;
 @Entity 
 @Table(name = "rehearsals")
 @PrimaryKeyJoinColumn (name = "rehearsals_id")
-public class Rehearsals extends Event {
+public class Rehearsal extends Event {
     
     @Column (name = "service_type")
     @Enumerated (EnumType.STRING)
     private SectionEnum serviceType;
 
-    public Rehearsals() {
+    public Rehearsal() {
         super();
     }
 
-    public Rehearsals(String title, Instant startsAt, Instant meetingTime, String location, Double latitude,
+    public Rehearsal(String title, Instant startsAt, Instant meetingTime, String location, Double latitude,
             Double longitude, Boolean outdoor, String notes, User createdBy, SectionEnum serviceType) {
         super(title, startsAt, meetingTime, location, latitude, longitude, outdoor, notes, createdBy);
         this.serviceType = serviceType;
     }
 
-    public Rehearsals(SectionEnum serviceType) {
+    public Rehearsal(SectionEnum serviceType) {
         this.serviceType = serviceType;
     }
 
@@ -43,6 +43,6 @@ public class Rehearsals extends Event {
 
     @Override
     public String toString() {
-        return "Rehearsals [" + super.toString() + ", serviceType=" + serviceType + "]";
+        return "Rehearsal [" + super.toString() + ", serviceType=" + serviceType + "]";
     }
 }

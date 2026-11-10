@@ -27,8 +27,9 @@ public class Concert extends Event {
     @Enumerated (EnumType.STRING)
     private List<UniformEnum> uniform;
 
-    // @OneToMany (mappedBy = "concert_id")
-    // @OrderBy ("position")
+    @OneToMany (mappedBy = "concert")
+    @OrderBy ("position")
+    private List<ConcertPiece> pieces;
 
     public Concert(){
         super();
