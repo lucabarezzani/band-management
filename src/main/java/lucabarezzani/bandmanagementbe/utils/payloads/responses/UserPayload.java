@@ -3,6 +3,8 @@ package lucabarezzani.bandmanagementbe.utils.payloads.responses;
 import java.time.Instant;
 import java.util.UUID;
 
+import lucabarezzani.bandmanagementbe.utils.enums.ApplicationRoleEnum;
+
 public record UserPayload(
     UUID id,
     String username, 
@@ -12,7 +14,7 @@ public record UserPayload(
     String phone,
     String avatarUrl,
     String avatarPublicId,
-    String role,
+    ApplicationRoleEnum role,
     Boolean active,
     UUID instrumentId,
     Integer sectionOrder,

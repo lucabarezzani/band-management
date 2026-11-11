@@ -1,5 +1,8 @@
 package lucabarezzani.bandmanagementbe.utils.payloads.requests;
 
+import java.util.UUID;
+
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lucabarezzani.bandmanagementbe.utils.enums.ApplicationRoleEnum;
@@ -23,6 +26,11 @@ public record CreateUserPayload (
 
     String phone,
     ApplicationRoleEnum role,
-    String instrumentId,
-    Integer sectionOrder
-){}
+    UUID instrumentId
+){
+    @AssertTrue(message = "Lo strumento è obbligatorio per i musicisti")
+    public boolean isInstrumentValid() {
+        boolean isMusician = role == null || role == ApplicationRoleEnum.MUSICIAN;
+        return !isMusician || instrumentId != null;
+    }
+}

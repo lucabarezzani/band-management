@@ -2,6 +2,7 @@ package lucabarezzani.bandmanagementbe.controllers;
 
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.validation.Valid;
 import lucabarezzani.bandmanagementbe.services.UserService;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateUserPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.UserPayload;
@@ -44,7 +45,7 @@ public class UserController {
     
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public UserPayload postMethodName(@RequestBody CreateUserPayload user) {
+    public UserPayload postMethodName(@RequestBody @Valid CreateUserPayload user) {
         return userService.save(user);
     }
 }

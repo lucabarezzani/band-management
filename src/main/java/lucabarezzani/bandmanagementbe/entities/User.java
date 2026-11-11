@@ -190,16 +190,13 @@ public class User implements UserDetails {
         return instrument;
     }
 
-    public void setInstrument(Instrument instrument) {
-        this.instrument = instrument;
-    }
-
     public Integer getSectionOrder() {
         return sectionOrder;
     }
 
-    public void setSectionOrder(Integer sectionOrder) {
-        this.sectionOrder = sectionOrder;
+    public void assignInstrument(Instrument instrument, Integer sectionOrder) {
+        this.instrument = instrument;
+        this.sectionOrder = (instrument == null) ? null : sectionOrder;
     }
 
     @Override 
@@ -221,7 +218,6 @@ public class User implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        // TODO Auto-generated method stub
         return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
 

@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import lucabarezzani.bandmanagementbe.entities.Instrument;
 import lucabarezzani.bandmanagementbe.entities.User;
 import lucabarezzani.bandmanagementbe.repositories.UserRepository;
 import lucabarezzani.bandmanagementbe.utils.enums.ApplicationRoleEnum;
@@ -14,9 +15,11 @@ import lucabarezzani.bandmanagementbe.utils.payloads.responses.UserPayload;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final InstrumentService instrumentService;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, InstrumentService instrumentService) {
         this.userRepository = userRepository;
+        this.instrumentService = instrumentService;
     }
 
     private UserPayload getUserPayload(User u) {
@@ -29,7 +32,7 @@ public class UserService {
             u.getPhone(),
             u.getAvatarUrl(),
             u.getAvatarPublicId(),
-            u.getRole().toString(),
+            u.getRole(),
             u.getActive(),
             u.getInstrument() != null ? u.getInstrument().getId() : null,
             u.getSectionOrder(),
@@ -45,23 +48,28 @@ public class UserService {
     }
 
     public UserPayload save(CreateUserPayload payload) {
-        User u = new User();
-        u.setUsername(payload.username());
-        u.setEmail(payload.email());
-        u.setPassword(payload.password());
-        u.setFirstName(payload.firstName());
-        u.setLastName(payload.lastName());
-        u.setPhone(payload.phone());
+        User toCreate = new User();
+        toCreate.setUsername(payload.username());
+        toCreate.setEmail(payload.email());
+        toCreate.setPassword(payload.password());
+        toCreate.setFirstName(payload.firstName());
+        toCreate.setLastName(payload.lastName());
+        toCreate.setPhone(payload.phone());
         if (payload.role() == null)
-            u.setRole(ApplicationRoleEnum.MUSICIAN);
+            toCreate.setRole(ApplicationRoleEnum.MUSICIAN);
         else
-            u.setRole(payload.role());
-        u.setActive(Boolean.TRUE);
-        u.setInstrument(null);
-        u.setSectionOrder(payload.sectionOrder());
+            toCreate.setRole(payload.role());
+        toCreate.setActive(Boolean.TRUE);
+        Instrument instrument = payload.instrumentId() != null
+                ? instrumentService.getInstrument(payload.instrumentId())
+                : null;
+        Integer order = instrument != null
+                // ? userRepository.findMaxSectionOrder(instrument.getId()) + 1 TODO query
+                ? 1
+                : null;
+        toCreate.assignInstrument(instrument, order);
 
-        
-        userRepository.save(u);
-        return getUserPayload(u);
+        userRepository.save(toCreate);
+        return getUserPayload(toCreate);
     }
 }

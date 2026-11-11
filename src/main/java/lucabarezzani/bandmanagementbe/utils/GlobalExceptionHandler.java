@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import lucabarezzani.bandmanagementbe.utils.payloads.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.ErrorResponsePayload;
 
 @RestControllerAdvice 
@@ -34,6 +35,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(value = AuthenticationException.class, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public ResponseEntity<ErrorResponsePayload> handleAuthentication(AuthenticationException ex) {
+        ex.printStackTrace();
         String message = (ex instanceof BadCredentialsException || ex instanceof DisabledException)
                 ? ex.getMessage()
                 : "Autenticazione richiesta: token mancante, non valido o scaduto";
@@ -60,4 +62,17 @@ public class GlobalExceptionHandler {
                 .body(body);
     }
 
+    // 404 - NotFoundException
+    @ExceptionHandler(value = NotFoundException.class, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ResponseEntity<ErrorResponsePayload> handleEntityNotFound(NotFoundException ex) {
+        String message = ex.getMessage();
+
+        ErrorResponsePayload body = new ErrorResponsePayload(
+                "NotFound", message, Instant.now());
+
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body);
+    }
 }

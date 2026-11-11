@@ -1,6 +1,10 @@
 package lucabarezzani.bandmanagementbe.entities;
 
+import java.time.Instant;
 import java.util.UUID;
+
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -25,6 +29,14 @@ public class Instrument {
     @Column (nullable = false)
     @Enumerated (EnumType.STRING)
     private SectionEnum section;
+
+    @Column(nullable = false, name = "created_at")
+    @CreationTimestamp 
+    private Instant createdAt;
+
+    @Column(nullable = false, name = "updated_at")
+    @UpdateTimestamp 
+    private Instant updatedAt;
 
     
     public Instrument() {}
@@ -53,9 +65,27 @@ public class Instrument {
     public void setSection(SectionEnum section) {
         this.section = section;
     }
+    
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(Instant updatedAt) {
+        this.updatedAt = updatedAt;
+    }
 
     @Override
     public String toString() {
-        return "Instrument [id=" + id + ", name=" + name + ", section=" + section + "]";
+        return "Instrument [id=" + id + ", name=" + name + ", section=" + section + ", createdAt=" + createdAt
+                + ", updatedAt=" + updatedAt + "]";
     }
 }
