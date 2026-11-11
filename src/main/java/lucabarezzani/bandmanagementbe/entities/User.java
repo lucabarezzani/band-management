@@ -1,12 +1,17 @@
 package lucabarezzani.bandmanagementbe.entities;
 
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -22,14 +27,14 @@ import lucabarezzani.bandmanagementbe.utils.enums.ApplicationRoleEnum;
 
 @Entity 
 @Table (name = "users")
-public class User {
+public class User implements UserDetails {
 
     @Id
     @GeneratedValue 
     @Column (name = "user_id")
     private UUID id;
 
-    @Column (nullable = false, length = 100, unique = true) // divido username da email perché la mail può essere condivisa (utenti vecchi che non hanno una mail)
+    @Column (nullable = false, length = 30, unique = true) // divido username da email perché la mail può essere condivisa (utenti vecchi che non hanno una mail)
     private String username;
 
     @Column (nullable = false, length = 100)
@@ -107,6 +112,7 @@ public class User {
         this.email = email;
     }
 
+    @Override
     public String getPassword() {
         return password;
     }
@@ -175,6 +181,7 @@ public class User {
         return active;
     }
 
+
     public void setActive(Boolean active) {
         this.active = active;
     }
@@ -195,11 +202,31 @@ public class User {
         this.sectionOrder = sectionOrder;
     }
 
+    @Override 
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
     @Override
     public String toString() {
-        return "User [id=" + id + ", email=" + email + ", firstName=" + firstName
+        return "User [id=" + id + ", email=" + email + ", username=" + username +", firstName=" + firstName
                 + ", lastName=" + lastName + ", phone=" + phone + ", avatarUrl=" + avatarUrl + ", avatarPublicId="
                 + avatarPublicId + ", registeredAt=" + registeredAt + ", updatedAt=" + updatedAt + ", role=" + role
                 + ", active=" + active + ", sectionOrder=" + sectionOrder + "]";
+    }
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        // TODO Auto-generated method stub
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
+    }
+
+    @Override 
+    public boolean isEnabled() {
+        return Boolean.TRUE.equals(active);
     }
 }
