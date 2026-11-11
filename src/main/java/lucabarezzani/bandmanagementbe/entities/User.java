@@ -194,11 +194,11 @@ public class User implements UserDetails {
         this.instrument = instrument;
     }
 
-    public int getSectionOrder() {
+    public Integer getSectionOrder() {
         return sectionOrder;
     }
 
-    public void setSectionOrder(int sectionOrder) {
+    public void setSectionOrder(Integer sectionOrder) {
         this.sectionOrder = sectionOrder;
     }
 

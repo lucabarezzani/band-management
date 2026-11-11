@@ -3,6 +3,7 @@ package lucabarezzani.bandmanagementbe.controllers;
 import org.springframework.web.bind.annotation.RestController;
 
 import lucabarezzani.bandmanagementbe.services.UserService;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateUserPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.UserPayload;
 
 import java.util.List;
@@ -30,10 +31,10 @@ public class UserController {
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public List<UserPayload> getUsers(
-        @RequestParam String role,
-        @RequestParam String instrumentId,
-        @RequestParam String active,
-        @RequestParam String q
+        @RequestParam(required = false) String role,
+        @RequestParam(required = false) String instrumentId,
+        @RequestParam(required = false) String active,
+        @RequestParam(required = false) String q
     ) {
         if (role == null && instrumentId == null && active == null && q == null)
             return userService.getAllUsers();
@@ -43,7 +44,7 @@ public class UserController {
     
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public UserPayload postMethodName(@RequestBody UserPayload user) {
+    public UserPayload postMethodName(@RequestBody CreateUserPayload user) {
         return userService.save(user);
     }
 }
