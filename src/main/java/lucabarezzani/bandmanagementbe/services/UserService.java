@@ -1,12 +1,13 @@
 package lucabarezzani.bandmanagementbe.services;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import lucabarezzani.bandmanagementbe.entities.Instrument;
 import lucabarezzani.bandmanagementbe.entities.User;
 import lucabarezzani.bandmanagementbe.repositories.UserRepository;
+import lucabarezzani.bandmanagementbe.utils.UserFilters;
 import lucabarezzani.bandmanagementbe.utils.enums.ApplicationRoleEnum;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateUserPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.UserPayload;
@@ -41,10 +42,21 @@ public class UserService {
         );
     }
 
-    public List<UserPayload> getAllUsers() {
-        List<User> users = userRepository.findAll();
-        return users.stream().map(u -> getUserPayload(u)
-        ).toList();
+    private static String toLikePattern(String q) {
+        if (q == null || q.isBlank()) {
+            return "%";
+        }
+        String escaped = q.trim().toLowerCase()
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
+        return "%" + escaped + "%";
+    }
+
+    public Page<UserPayload> search(UserFilters uf, Pageable pageable) {
+        String q = uf.q() == null ? "" : uf.q().trim().toLowerCase();
+
+        return userRepository.search(uf.role(), uf.instrumentId(), uf.active(), toLikePattern(q), pageable).map(this::getUserPayload);
     }
 
     public UserPayload save(CreateUserPayload payload) {

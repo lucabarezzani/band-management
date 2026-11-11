@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import lucabarezzani.bandmanagementbe.entities.Instrument;
 import lucabarezzani.bandmanagementbe.repositories.InstrumentRepository;
+import lucabarezzani.bandmanagementbe.utils.enums.SectionEnum;
 import lucabarezzani.bandmanagementbe.utils.payloads.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateInstrumentPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.InstrumentPayload;
@@ -38,11 +39,12 @@ public class InstrumentService {
         return getInstrumentPayload(toCreate);
     }
 
-    public List<InstrumentPayload> getAllInstruments() {
-        List<Instrument> instruments = instrumentRepository.findAll();
+    public List<InstrumentPayload> getInstruments(SectionEnum section) {
+        List<Instrument> instruments = section != null
+            ? instrumentRepository.findBySectionOrderByNameAsc(section)
+            : instrumentRepository.findAll();
 
-        return instruments.stream().map(i -> getInstrumentPayload(i)
-        ).toList();
+        return instruments.stream().map(i -> getInstrumentPayload(i)).toList();
     }
 
     public Instrument getInstrument(UUID instrumentId) throws NotFoundException {
