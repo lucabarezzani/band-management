@@ -1,6 +1,7 @@
 package lucabarezzani.bandmanagementbe.controllers;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -17,6 +18,7 @@ import lucabarezzani.bandmanagementbe.utils.enums.SectionEnum;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateInstrumentPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.InstrumentPayload;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 
 @RestController 
@@ -35,9 +37,17 @@ public class InstrumentController {
         return instrumentService.save(instrument);
     }
 
+    // non pagina perché generalmente gli strumenti non sono tantissimi
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<InstrumentPayload> getMethodName(@RequestParam(required = false) SectionEnum section) {
+    public List<InstrumentPayload> getAllInstruments(@RequestParam(required = false) SectionEnum section) {
         return instrumentService.getInstruments(section);
+    }
+
+    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequestMapping("/{id}")
+    public InstrumentPayload getInstrument(@PathVariable UUID id
+    ) {
+        return instrumentService.getInstrument(id);
     }
     
 

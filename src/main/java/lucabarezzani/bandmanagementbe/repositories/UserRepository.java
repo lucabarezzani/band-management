@@ -13,6 +13,8 @@ import lucabarezzani.bandmanagementbe.entities.User;
 import lucabarezzani.bandmanagementbe.utils.enums.ApplicationRoleEnum;
 
 public interface UserRepository extends JpaRepository<User,UUID> {
+
+    public Optional<User> findById(UUID id);
     
     public Optional<User> findByUsername(String username);
 

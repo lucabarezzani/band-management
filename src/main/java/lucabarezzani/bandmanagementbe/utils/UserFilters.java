@@ -10,6 +10,6 @@ public record UserFilters (
     UUID instrumentId,
     Boolean active,
 
-    @Size(max = 50, message = "La ricerca può contenere al massimo 50 caratteri")
+    @Size(max = 50, message = "search can be 50 chars maximum")
     String q
 ) {}

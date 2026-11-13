@@ -8,11 +8,14 @@ import lucabarezzani.bandmanagementbe.utils.UserFilters;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateUserPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.UserPayload;
 
+import java.util.UUID;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -36,6 +39,13 @@ public class UserController {
         Pageable pageable
     ) {
         return userService.search(uf, pageable);
+    }
+
+    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequestMapping ("/{id}")
+    public UserPayload getUser(@PathVariable UUID id
+    ) {
+        return userService.findById(id);
     }
     
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)

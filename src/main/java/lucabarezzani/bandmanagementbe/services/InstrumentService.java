@@ -47,8 +47,12 @@ public class InstrumentService {
         return instruments.stream().map(i -> getInstrumentPayload(i)).toList();
     }
 
-    public Instrument getInstrument(UUID instrumentId) throws NotFoundException {
+    public Instrument findById(UUID instrumentId) {
         return instrumentRepository.findById(instrumentId)
-            .orElseThrow(() -> new NotFoundException("Strumento non trovato: " + instrumentId));
+            .orElseThrow(() -> new NotFoundException("Instrument not found: " + instrumentId));
+    }
+
+    public InstrumentPayload getInstrument(UUID instrumentId) {
+        return getInstrumentPayload(findById(instrumentId));
     }
 }
