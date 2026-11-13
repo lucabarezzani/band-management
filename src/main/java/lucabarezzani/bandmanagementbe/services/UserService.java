@@ -76,8 +76,7 @@ public class UserService {
                 ? instrumentService.getInstrument(payload.instrumentId())
                 : null;
         Integer order = instrument != null
-                // ? userRepository.findMaxSectionOrder(instrument.getId()) + 1 TODO query
-                ? 1
+                ? (userRepository.findMaxSectionOrder(instrument.getId()).orElse(0)) + 1
                 : null;
         toCreate.assignInstrument(instrument, order);
 

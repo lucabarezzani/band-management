@@ -14,9 +14,9 @@ import lucabarezzani.bandmanagementbe.utils.enums.ApplicationRoleEnum;
 
 public interface UserRepository extends JpaRepository<User,UUID> {
     
-    Optional<User> findByUsername(String username);
+    public Optional<User> findByUsername(String username);
 
-    boolean existsByUsername(String username);
+    public boolean existsByUsername(String username);
 
     @Query("""
         SELECT u FROM User u
@@ -29,9 +29,17 @@ public interface UserRepository extends JpaRepository<User,UUID> {
                OR LOWER(u.username) LIKE :pattern ESCAPE '\\'
                OR LOWER(u.email) LIKE :pattern ESCAPE '\\')
         """)
-    Page<User> search(@Param("role") ApplicationRoleEnum role,
+    public Page<User> search(@Param("role") ApplicationRoleEnum role,
                   @Param("instrumentId") UUID instrumentId,
                   @Param("active") Boolean active,
                   @Param("pattern") String pattern,
                   Pageable pageable);
+
+    @Query("""
+        SELECT MAX(u.sectionOrder)
+        FROM User u
+        JOIN u.instrument i
+        WHERE i.id = :instrumentId
+        """)
+    public Optional<Integer> findMaxSectionOrder(@Param("instrumentId") UUID instrumentId);
 }
