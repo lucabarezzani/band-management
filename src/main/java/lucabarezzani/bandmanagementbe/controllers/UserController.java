@@ -39,7 +39,7 @@ public class UserController {
         this.userService = userService;
     }
 
-    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping()
     public Page<UserPayload> getUsers(
         @Valid UserFilters uf,
         Pageable pageable
@@ -47,13 +47,13 @@ public class UserController {
         return userService.search(uf, pageable);
     }
 
-    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping()
     @RequestMapping ("/{id}")
     public UserPayload getUser(@PathVariable UUID id) {
         return userService.findById(id);
     }
     
-    @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping()
     @ResponseStatus(HttpStatus.CREATED)
     public UserPayload postMethodName(@RequestBody @Valid CreateUserPayload user) {
         return userService.save(user);

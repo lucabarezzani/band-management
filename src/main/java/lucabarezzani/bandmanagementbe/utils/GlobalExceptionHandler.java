@@ -23,6 +23,7 @@ import tools.jackson.databind.exc.InvalidFormatException;
 
 import org.springframework.dao.DataIntegrityViolationException;
 
+import lucabarezzani.bandmanagementbe.utils.payloads.exceptions.BadRequestException;
 import lucabarezzani.bandmanagementbe.utils.payloads.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.ErrorResponsePayload;
 
@@ -161,6 +162,17 @@ public class GlobalExceptionHandler {
                 .forEach(err -> errors.putIfAbsent(err.getObjectName(), err.getDefaultMessage()));
 
         ErrorResponsePayload body = new ErrorResponsePayload("Non valid Data", Instant.now(), errors);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(body);
+    }
+
+    // 400 - BadRequestException
+    @ExceptionHandler(BadRequestException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ResponseEntity<ErrorResponsePayload> handleBadRequestException(BadRequestException ex) {
+        ErrorResponsePayload body = new ErrorResponsePayload(ex.getMessage(), Instant.now());
+        
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
             .contentType(MediaType.APPLICATION_JSON)
             .body(body);

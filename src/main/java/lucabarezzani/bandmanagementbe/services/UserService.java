@@ -1,8 +1,12 @@
 package lucabarezzani.bandmanagementbe.services;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -14,8 +18,10 @@ import lucabarezzani.bandmanagementbe.entities.User;
 import lucabarezzani.bandmanagementbe.repositories.UserRepository;
 import lucabarezzani.bandmanagementbe.utils.UserFilters;
 import lucabarezzani.bandmanagementbe.utils.enums.ApplicationRoleEnum;
+import lucabarezzani.bandmanagementbe.utils.payloads.exceptions.BadRequestException;
 import lucabarezzani.bandmanagementbe.utils.payloads.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateUserPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.ReorderInstrumentMembersPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserInstrumentPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserStatusPayload;
@@ -117,7 +123,7 @@ public class UserService {
     @Transactional 
     public UserPayload updateUserFull(UUID id, UpdateUserPayload payload) {
         User toUpdate = userRepository.findById(id)
-            .orElseThrow(() -> new NotFoundException("Utente non trovato: " + id));
+            .orElseThrow(() -> new NotFoundException("user not found: " + id));
 
         toUpdate.setEmail(payload.email());
         toUpdate.setFirstName(payload.firstName());
@@ -195,5 +201,51 @@ public class UserService {
         compactSection(user.getInstrument().getId());
 
         return getUserPayload(user);
+    }
+
+    public List<UserPayload> getInstrumentMembers(UUID instrumentId) {
+        // lo tengo per restituire 404 se lo strumento non esiste
+        Instrument instrument = instrumentService.findById(instrumentId);
+
+        List<User> members = userRepository.findByInstrumentIdAndActiveTrueOrderBySectionOrderAsc(instrumentId);
+
+        return members.stream()
+            .map(this::getUserPayload)
+            .toList();
+    }
+
+    @Transactional 
+    public List<UserPayload> updateInstrumentMembers(UUID instrumentId, ReorderInstrumentMembersPayload payload) {
+        Instrument instrument = instrumentService.findById(instrumentId);
+
+        List<User> members = userRepository.findByInstrumentIdAndActiveTrueOrderBySectionOrderAsc(instrumentId);
+        Map<UUID, User> byId = members.stream()
+            .collect(Collectors.toMap(User::getId, Function.identity()));
+
+        List<UUID> memberIds = payload.userIds();
+        if (memberIds.size() != byId.size() || !byId.keySet().equals(new HashSet<>(memberIds))) {
+            throw new BadRequestException("The list must contain exactly the active members of this section");
+        }
+
+        // Gli utenti nell'ordine ricevuto dal maestro
+        List<User> ordered = memberIds.stream()
+            .map(byId::get)
+            .toList();
+
+        // 1° passaggio: libero i posti
+        for (User u : ordered) {
+            u.assignInstrument(instrument, null);
+        }
+        userRepository.saveAllAndFlush(ordered);
+
+        // 2° passaggio: riassegno da 1 in su
+        for (int i = 0; i < ordered.size(); i++) {
+            ordered.get(i).assignInstrument(instrument, i + 1);
+        }
+        userRepository.saveAllAndFlush(ordered);
+
+        return ordered.stream()
+            .map(this::getUserPayload)
+            .toList();
     }
 }

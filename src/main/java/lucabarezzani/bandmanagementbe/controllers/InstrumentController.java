@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -14,9 +15,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
 import lucabarezzani.bandmanagementbe.services.InstrumentService;
+import lucabarezzani.bandmanagementbe.services.UserService;
 import lucabarezzani.bandmanagementbe.utils.enums.SectionEnum;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateInstrumentPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.ReorderInstrumentMembersPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.InstrumentPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.responses.UserPayload;
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
@@ -26,29 +31,37 @@ import org.springframework.web.bind.annotation.PathVariable;
 public class InstrumentController {
 
     private final InstrumentService instrumentService;
+    private final UserService userService;
 
-    public InstrumentController(InstrumentService instrumentService) {
+    public InstrumentController(InstrumentService instrumentService, UserService userService) {
         this.instrumentService = instrumentService;
+        this.userService = userService;
     }
 
-    @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping()
     @ResponseStatus(HttpStatus.CREATED)
     public InstrumentPayload createInstrument(@RequestBody @Valid CreateInstrumentPayload instrument) {
         return instrumentService.save(instrument);
     }
 
     // non pagina perché generalmente gli strumenti non sono tantissimi
-    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping()
     public List<InstrumentPayload> getAllInstruments(@RequestParam(required = false) SectionEnum section) {
         return instrumentService.getInstruments(section);
     }
 
-    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    @RequestMapping("/{id}")
-    public InstrumentPayload getInstrument(@PathVariable UUID id
-    ) {
+    @GetMapping(path = "/{id}")
+    public InstrumentPayload getInstrument(@PathVariable UUID id) {
         return instrumentService.getInstrument(id);
     }
-    
 
+    @GetMapping(path = "/{id}/members")
+    public List<UserPayload> getInstrumentMembers(@PathVariable UUID id) {
+        return userService.getInstrumentMembers(id);
+    }
+
+    @PutMapping(path = "/{id}/members")
+    public List<UserPayload> updateInstrumentMembers(@PathVariable UUID id, @RequestBody @Valid ReorderInstrumentMembersPayload payload) {
+        return userService.updateInstrumentMembers(id, payload);
+    }
 }
