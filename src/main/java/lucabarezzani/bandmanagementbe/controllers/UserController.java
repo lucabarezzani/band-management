@@ -8,6 +8,7 @@ import lucabarezzani.bandmanagementbe.utils.UserFilters;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateUserPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserInstrumentPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserStatusPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.UserPayload;
 
 import java.util.UUID;
@@ -67,5 +68,11 @@ public class UserController {
     public UserPayload changeInstrument(@PathVariable UUID id,
                                         @RequestBody @Valid UpdateUserInstrumentPayload payload) {
         return userService.changeInstrument(id, payload);
+    }
+
+    @PatchMapping("/{id}/status")
+    public UserPayload changeStatus(@PathVariable UUID id,
+                                        @RequestBody @Valid UpdateUserStatusPayload payload) {
+        return userService.changeStatus(id, payload);
     }
 }

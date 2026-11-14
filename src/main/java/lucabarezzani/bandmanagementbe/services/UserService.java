@@ -18,6 +18,7 @@ import lucabarezzani.bandmanagementbe.utils.payloads.exceptions.NotFoundExceptio
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateUserPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserInstrumentPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserStatusPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.UserPayload;
 
 @Service 
@@ -173,6 +174,25 @@ public class UserService {
         if (oldInstrumentId != null && !oldInstrumentId.equals(target.getId())) {
             compactSection(oldInstrumentId);
         }
+
+        return getUserPayload(user);
+    }
+
+    @Transactional
+    public UserPayload changeStatus(UUID userId, UpdateUserStatusPayload payload) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User not found: " + userId));
+        
+        if (payload.active() == user.isEnabled()) throw new RuntimeException("User's " + user.getId() + " status is already " + user.isEnabled());
+        user.setActive(payload.active());
+        if (payload.active() == false)
+            user.changeSectionOrder(null);
+        else
+            // questo perché se viene riattivato bisogna ripopolargli il sectionOrder
+            user.assignInstrument(user.getInstrument(),null);
+        userRepository.saveAndFlush(user);
+
+        compactSection(user.getInstrument().getId());
 
         return getUserPayload(user);
     }

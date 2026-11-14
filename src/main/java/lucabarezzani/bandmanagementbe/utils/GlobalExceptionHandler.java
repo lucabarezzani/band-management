@@ -100,6 +100,19 @@ public class GlobalExceptionHandler {
             .body(body);
     }
 
+    // 500 - RuntimeException
+    @ExceptionHandler(value = RuntimeException.class, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public ResponseEntity<ErrorResponsePayload> handleRuntimeException(RuntimeException ex) {
+        System.out.println(ex);
+        String message = ex.getMessage();
+        ErrorResponsePayload body = new ErrorResponsePayload(message, Instant.now());
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(body);
+    }
+
     // 400 - enum non valido
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -151,5 +164,5 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
             .contentType(MediaType.APPLICATION_JSON)
             .body(body);
-}
+    }
 }
