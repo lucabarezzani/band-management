@@ -1,5 +1,6 @@
 package lucabarezzani.bandmanagementbe.repositories;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -9,6 +10,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import lucabarezzani.bandmanagementbe.entities.Instrument;
 import lucabarezzani.bandmanagementbe.entities.User;
 import lucabarezzani.bandmanagementbe.utils.enums.ApplicationRoleEnum;
 
@@ -44,4 +46,6 @@ public interface UserRepository extends JpaRepository<User,UUID> {
         WHERE i.id = :instrumentId
         """)
     public Optional<Integer> findMaxSectionOrder(@Param("instrumentId") UUID instrumentId);
+
+    public List<User> findByInstrumentIdAndActiveTrueOrderBySectionOrderAsc(UUID instrumentId);
 }

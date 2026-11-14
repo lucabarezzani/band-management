@@ -1,11 +1,13 @@
 package lucabarezzani.bandmanagementbe.services;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import jakarta.transaction.Transactional;
 import lucabarezzani.bandmanagementbe.entities.Instrument;
 import lucabarezzani.bandmanagementbe.entities.User;
 import lucabarezzani.bandmanagementbe.repositories.UserRepository;
@@ -13,6 +15,7 @@ import lucabarezzani.bandmanagementbe.utils.UserFilters;
 import lucabarezzani.bandmanagementbe.utils.enums.ApplicationRoleEnum;
 import lucabarezzani.bandmanagementbe.utils.payloads.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateUserPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.UserPayload;
 
 @Service 
@@ -56,6 +59,23 @@ public class UserService {
         return "%" + escaped + "%";
     }
 
+    @Transactional
+    private void compactSection(UUID instrumentId) {
+        List<User> members = userRepository.findByInstrumentIdAndActiveTrueOrderBySectionOrderAsc(instrumentId);
+
+        // 1° passaggio: libera tutti i posti (i null non violano il vincolo UNIQUE)
+        for (User u : members) {
+            u.changeSectionOrder(null);
+        }
+        userRepository.saveAllAndFlush(members);
+
+        // 2° passaggio: riassegna i posti da 1 in su, nello stesso ordine di prima
+        for (int i = 0; i < members.size(); i++) {
+            members.get(i).changeSectionOrder(i + 1);
+        }
+        userRepository.saveAll(members);
+    }
+
     public Page<UserPayload> search(UserFilters uf, Pageable pageable) {
         String q = uf.q() == null ? "" : uf.q().trim().toLowerCase();
 
@@ -89,5 +109,34 @@ public class UserService {
 
         userRepository.save(toCreate);
         return getUserPayload(toCreate);
+    }
+
+    @Transactional 
+    public UserPayload updateUserFull(UUID id, UpdateUserPayload payload) {
+        User toUpdate = userRepository.findById(id)
+            .orElseThrow(() -> new NotFoundException("Utente non trovato: " + id));
+
+        toUpdate.setEmail(payload.email());
+        toUpdate.setFirstName(payload.firstName());
+        toUpdate.setLastName(payload.lastName());
+        toUpdate.setPhone(payload.phone());
+        toUpdate.setRole(payload.role());
+
+        if (payload.instrumentId() == null || !toUpdate.getInstrument().getId().equals(payload.instrumentId())) {
+            Instrument oldInstrument = toUpdate.getInstrument();
+            Instrument instrument = payload.instrumentId() != null
+                ? instrumentService.findById(payload.instrumentId())
+                : null;
+            Integer order = instrument != null
+                    ? (userRepository.findMaxSectionOrder(instrument.getId()).orElse(0)) + 1
+                    : null;
+            toUpdate.assignInstrument(instrument, order);
+
+            // la sezione vecchia deve essere ricompattata
+            compactSection(oldInstrument.getId());
+        }
+
+        User saved = userRepository.saveAndFlush(toUpdate);
+        return getUserPayload(saved);
     }
 }

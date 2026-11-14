@@ -199,6 +199,11 @@ public class User implements UserDetails {
         this.sectionOrder = (instrument == null) ? null : sectionOrder;
     }
 
+    public void changeSectionOrder(Integer sectionOrder) throws RuntimeException {
+        if (this.instrument == null) throw new RuntimeException("Changing the order to an user that has no instrument associated is not permitted");
+        this.sectionOrder  = sectionOrder;
+    }
+
     @Override 
     public String getUsername() {
         return username;

@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import lucabarezzani.bandmanagementbe.services.UserService;
 import lucabarezzani.bandmanagementbe.utils.UserFilters;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateUserPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.UserPayload;
 
 import java.util.UUID;
@@ -20,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PutMapping;
+
 
 
 
@@ -43,8 +46,7 @@ public class UserController {
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     @RequestMapping ("/{id}")
-    public UserPayload getUser(@PathVariable UUID id
-    ) {
+    public UserPayload getUser(@PathVariable UUID id) {
         return userService.findById(id);
     }
     
@@ -52,5 +54,10 @@ public class UserController {
     @ResponseStatus(HttpStatus.CREATED)
     public UserPayload postMethodName(@RequestBody @Valid CreateUserPayload user) {
         return userService.save(user);
+    }
+
+    @PutMapping("/{id}")
+    public UserPayload updateUserFull(@PathVariable UUID id, @RequestBody @Valid UpdateUserPayload user) {
+        return userService.updateUserFull(id,user);
     }
 }
