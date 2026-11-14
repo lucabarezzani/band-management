@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import lucabarezzani.bandmanagementbe.services.UserService;
 import lucabarezzani.bandmanagementbe.utils.UserFilters;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateUserPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserInstrumentPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.UserPayload;
 
@@ -16,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -59,5 +61,11 @@ public class UserController {
     @PutMapping("/{id}")
     public UserPayload updateUserFull(@PathVariable UUID id, @RequestBody @Valid UpdateUserPayload user) {
         return userService.updateUserFull(id,user);
+    }
+
+    @PatchMapping("/{id}/instrument")
+    public UserPayload changeInstrument(@PathVariable UUID id,
+                                        @RequestBody @Valid UpdateUserInstrumentPayload payload) {
+        return userService.changeInstrument(id, payload);
     }
 }

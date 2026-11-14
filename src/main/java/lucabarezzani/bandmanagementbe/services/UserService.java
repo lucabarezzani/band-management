@@ -1,5 +1,6 @@
 package lucabarezzani.bandmanagementbe.services;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -15,6 +16,7 @@ import lucabarezzani.bandmanagementbe.utils.UserFilters;
 import lucabarezzani.bandmanagementbe.utils.enums.ApplicationRoleEnum;
 import lucabarezzani.bandmanagementbe.utils.payloads.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateUserPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserInstrumentPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.UserPayload;
 
@@ -138,5 +140,40 @@ public class UserService {
 
         User saved = userRepository.saveAndFlush(toUpdate);
         return getUserPayload(saved);
+    }
+
+    @Transactional
+    public UserPayload changeInstrument(UUID userId, UpdateUserInstrumentPayload payload) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User not found: " + userId));
+        Instrument target = instrumentService.findById(payload.instrumentId());
+        UUID oldInstrumentId = user.getInstrument() != null ? user.getInstrument().getId() : null;
+
+        List<User> section = new ArrayList<>(
+                userRepository.findByInstrumentIdAndActiveTrueOrderBySectionOrderAsc(target.getId()));
+        section.removeIf(u -> u.getId().equals(user.getId()));
+
+        // Lo inserisco nella posizione richiesta; se è oltre la fine, va in fondo
+        int index = Math.min(payload.sectionOrder(), section.size() + 1) - 1;
+        section.add(index, user);
+
+        // 1° passaggio: libero i posti
+        for (User u : section) {
+            u.assignInstrument(target, null);
+        }
+        userRepository.saveAllAndFlush(section);
+
+        // 2° passaggio: riassegno da 1 in su
+        for (int i = 0; i < section.size(); i++) {
+            section.get(i).assignInstrument(target, i + 1);
+        }
+        userRepository.saveAllAndFlush(section);
+
+        // Se ha cambiato strumento, la vecchia sezione si ricompatta
+        if (oldInstrumentId != null && !oldInstrumentId.equals(target.getId())) {
+            compactSection(oldInstrumentId);
+        }
+
+        return getUserPayload(user);
     }
 }
