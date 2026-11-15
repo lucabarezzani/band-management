@@ -1,4 +1,4 @@
-package lucabarezzani.bandmanagementbe.utils.payloads.exceptions;
+package lucabarezzani.bandmanagementbe.utils.exceptions;
 
 /**
  * NotFoundException

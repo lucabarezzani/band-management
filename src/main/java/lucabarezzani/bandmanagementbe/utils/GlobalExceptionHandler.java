@@ -23,32 +23,34 @@ import tools.jackson.databind.exc.InvalidFormatException;
 
 import org.springframework.dao.DataIntegrityViolationException;
 
-import lucabarezzani.bandmanagementbe.utils.payloads.exceptions.BadRequestException;
-import lucabarezzani.bandmanagementbe.utils.payloads.exceptions.NotFoundException;
+import lucabarezzani.bandmanagementbe.utils.exceptions.BadRequestException;
+import lucabarezzani.bandmanagementbe.utils.exceptions.NotFoundException;
+import lucabarezzani.bandmanagementbe.utils.exceptions.UnauthorizedException;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.ErrorResponsePayload;
 
 @RestControllerAdvice 
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(value = IllegalArgumentException.class, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ErrorResponsePayload> handleIllegalArgument(IllegalArgumentException ex) {
-        String message = "Invalid input: " + ex.getMessage();
-
-        ErrorResponsePayload body = new ErrorResponsePayload(message, Instant.now());
+    // 401 dal filtro: token scaduto, token non valido, utente disattivato.
+    // OBBLIGATORIO: se manca, il filtro risponde con un corpo vuoto.
+    @ExceptionHandler(UnauthorizedException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ResponseEntity<ErrorResponsePayload> handleUnauthorized(UnauthorizedException ex) {
+        ErrorResponsePayload body = new ErrorResponsePayload(ex.getMessage(), Instant.now());
 
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
             .contentType(MediaType.APPLICATION_JSON)
             .body(body);
     }
 
-    // 401: credenziali sbagliate, account disattivato, token mancante/scaduto/non valido
-    @ExceptionHandler(value = AuthenticationException.class, produces = MediaType.APPLICATION_JSON_VALUE)
+    // 401 da Spring Security: credenziali sbagliate al login, account disattivato,
+    // token assente su un endpoint protetto.
+    @ExceptionHandler(AuthenticationException.class)
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public ResponseEntity<ErrorResponsePayload> handleAuthentication(AuthenticationException ex) {
-        ex.printStackTrace();
         String message = (ex instanceof BadCredentialsException || ex instanceof DisabledException)
-            ? ex.getMessage()
-            : "Autenticazione richiesta: token mancante, non valido o scaduto";
+                ? ex.getMessage()
+                : "Authentication required: please log in";
 
         ErrorResponsePayload body = new ErrorResponsePayload(message, Instant.now());
 
@@ -58,58 +60,24 @@ public class GlobalExceptionHandler {
     }
 
     // 403: utente autenticato ma con un ruolo che non basta
-    @ExceptionHandler(value = AccessDeniedException.class, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ExceptionHandler(AccessDeniedException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
-    public ResponseEntity<ErrorResponsePayload> handleAccessDenied(AccessDeniedException ex) {
-        String message = ex.getMessage();
+    public ResponseEntity<ErrorResponsePayload> handleAccessDenied(AccessDeniedException e) {
+        ErrorResponsePayload body = new ErrorResponsePayload("You don't have permission to perform this operation", Instant.now());
 
-        ErrorResponsePayload body = new ErrorResponsePayload(message, Instant.now());
-
-        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
             .contentType(MediaType.APPLICATION_JSON)
             .body(body);
     }
 
-    // 404: NotFoundException
-    @ExceptionHandler(value = NotFoundException.class, produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ResponseEntity<ErrorResponsePayload> handleEntityNotFound(NotFoundException ex) {
-        String message = ex.getMessage();
+    // 400
+    @ExceptionHandler(value = IllegalArgumentException.class, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ErrorResponsePayload> handleIllegalArgument(IllegalArgumentException ex) {
+        String message = "Invalid input: " + ex.getMessage();
 
         ErrorResponsePayload body = new ErrorResponsePayload(message, Instant.now());
 
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-            .contentType(MediaType.APPLICATION_JSON)
-            .body(body);
-    }
-
-    // 500 - DataIntegrityViolationException
-    @ExceptionHandler(value = DataIntegrityViolationException.class, produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public ResponseEntity<ErrorResponsePayload> handlePSQLException(DataIntegrityViolationException ex) {
-        System.out.println(ex);
-        String message = ex.getMessage();
-        if (message.contains("users_username_key") && message.contains("already exists"))
-            message = "An user with the same username already exists";
-        else if (message.contains("instruments_name_key"))
-            message = "An instrument with the same name already exists";
-
-        ErrorResponsePayload body = new ErrorResponsePayload(message, Instant.now());
-
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-            .contentType(MediaType.APPLICATION_JSON)
-            .body(body);
-    }
-
-    // 500 - RuntimeException
-    @ExceptionHandler(value = RuntimeException.class, produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public ResponseEntity<ErrorResponsePayload> handleRuntimeException(RuntimeException ex) {
-        System.out.println(ex);
-        String message = ex.getMessage();
-        ErrorResponsePayload body = new ErrorResponsePayload(message, Instant.now());
-
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
             .contentType(MediaType.APPLICATION_JSON)
             .body(body);
     }
@@ -174,6 +142,50 @@ public class GlobalExceptionHandler {
         ErrorResponsePayload body = new ErrorResponsePayload(ex.getMessage(), Instant.now());
         
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(body);
+    }
+
+    // 404: NotFoundException
+    @ExceptionHandler(value = NotFoundException.class, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ResponseEntity<ErrorResponsePayload> handleEntityNotFound(NotFoundException ex) {
+        String message = ex.getMessage();
+
+        ErrorResponsePayload body = new ErrorResponsePayload(message, Instant.now());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(body);
+    }
+
+    // 500 - DataIntegrityViolationException
+    @ExceptionHandler(value = DataIntegrityViolationException.class, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public ResponseEntity<ErrorResponsePayload> handlePSQLException(DataIntegrityViolationException ex) {
+        System.out.println(ex);
+        String message = ex.getMessage();
+        if (message.contains("users_username_key") && message.contains("already exists"))
+            message = "An user with the same username already exists";
+        else if (message.contains("instruments_name_key"))
+            message = "An instrument with the same name already exists";
+
+        ErrorResponsePayload body = new ErrorResponsePayload(message, Instant.now());
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(body);
+    }
+
+    // 500 - RuntimeException
+    @ExceptionHandler(value = RuntimeException.class, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public ResponseEntity<ErrorResponsePayload> handleRuntimeException(RuntimeException ex) {
+        System.out.println(ex);
+        String message = ex.getMessage();
+        ErrorResponsePayload body = new ErrorResponsePayload(message, Instant.now());
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
             .contentType(MediaType.APPLICATION_JSON)
             .body(body);
     }

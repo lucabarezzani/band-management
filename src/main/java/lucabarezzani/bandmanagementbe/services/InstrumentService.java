@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 import lucabarezzani.bandmanagementbe.entities.Instrument;
 import lucabarezzani.bandmanagementbe.repositories.InstrumentRepository;
 import lucabarezzani.bandmanagementbe.utils.enums.SectionEnum;
-import lucabarezzani.bandmanagementbe.utils.payloads.exceptions.NotFoundException;
+import lucabarezzani.bandmanagementbe.utils.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateInstrumentPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.InstrumentPayload;
 

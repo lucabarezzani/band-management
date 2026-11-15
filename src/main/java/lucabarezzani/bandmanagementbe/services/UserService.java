@@ -18,8 +18,8 @@ import lucabarezzani.bandmanagementbe.entities.User;
 import lucabarezzani.bandmanagementbe.repositories.UserRepository;
 import lucabarezzani.bandmanagementbe.utils.UserFilters;
 import lucabarezzani.bandmanagementbe.utils.enums.ApplicationRoleEnum;
-import lucabarezzani.bandmanagementbe.utils.payloads.exceptions.BadRequestException;
-import lucabarezzani.bandmanagementbe.utils.payloads.exceptions.NotFoundException;
+import lucabarezzani.bandmanagementbe.utils.exceptions.BadRequestException;
+import lucabarezzani.bandmanagementbe.utils.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateUserPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.ReorderInstrumentMembersPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserInstrumentPayload;
@@ -38,7 +38,7 @@ public class UserService {
         this.instrumentService = instrumentService;
     }
 
-    private UserPayload getUserPayload(User u) {
+    public UserPayload getUserPayload(User u) {
         return new UserPayload(
             u.getId(),
             u.getUsername(),
