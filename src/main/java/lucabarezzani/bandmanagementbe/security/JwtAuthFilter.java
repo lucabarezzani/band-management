@@ -5,9 +5,9 @@ import java.util.UUID;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
-import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
@@ -19,14 +19,7 @@ import lucabarezzani.bandmanagementbe.entities.User;
 import lucabarezzani.bandmanagementbe.repositories.UserRepository;
 import lucabarezzani.bandmanagementbe.utils.exceptions.UnauthorizedException;
 
-/**
- * Eseguito a ogni richiesta: se c'è un token valido, dice a Spring chi è l'utente.
- *
- * NON annotarlo con @Component: lo crea SecurityConfig. Se fosse un bean, Spring Boot lo
- * registrerebbe anche come filtro "normale", fuori dalla catena di sicurezza, e l'utente
- * autenticato verrebbe perso.
- */
-@Component 
+
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private static final String BEARER_PREFIX = "Bearer ";
@@ -72,25 +65,21 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             tokenTools.validateToken(token);
 
             // 2. Di chi è?
-            String id = tokenTools.extractId(token);
+            UUID id = tokenTools.extractId(token);
 
             // 3. Controllo se l'utente esiste ancora ed è attivo
-            User user = userRepository.findById(UUID.fromString(id))
+            User user = userRepository.findById(id)
                     .filter(User::isEnabled)
                     .orElseThrow(() -> new UnauthorizedException("User not found or disabled"));
 
             // 4. Comunico a Spring chi sta facendo la richiesta
-            var authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
-            authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+            Authentication authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
         } catch (UnauthorizedException e) {
-            // Siamo in un filtro, prima dei controller: il @RestControllerAdvice non vedrebbe
-            // l'eccezione. La giriamo al resolver, che la passa all'advice: così il 401 ha
-            // lo stesso formato JSON di tutti gli altri errori.
             SecurityContextHolder.clearContext();
             exceptionResolver.resolveException(request, response, null, e);
-            return; // la richiesta si ferma qui
+            return;
         }
 
         filterChain.doFilter(request, response);

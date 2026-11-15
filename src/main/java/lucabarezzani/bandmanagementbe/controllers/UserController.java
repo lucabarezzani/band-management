@@ -55,7 +55,7 @@ public class UserController {
     
     @PostMapping()
     @ResponseStatus(HttpStatus.CREATED)
-    public UserPayload postMethodName(@RequestBody @Valid CreateUserPayload user) {
+    public UserPayload createUser(@RequestBody @Valid CreateUserPayload user) {
         return userService.save(user);
     }
 

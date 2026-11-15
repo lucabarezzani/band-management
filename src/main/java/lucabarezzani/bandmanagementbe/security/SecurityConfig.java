@@ -47,8 +47,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                // CSRF serve con i cookie di sessione; qui il token viaggia nell'header.
                 .csrf(AbstractHttpConfigurer::disable)
+                .formLogin(csrf -> csrf.disable())
                 .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
@@ -77,12 +77,12 @@ public class SecurityConfig {
     }
 
     @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+    public PasswordEncoder getBCrypt() {
+        return new BCryptPasswordEncoder(12);
     }
 
     /**
-     * ADMIN > DIRECTOR > MUSICIAN: chi ha un ruolo passa anche i controlli dei ruoli sotto.
+     * ADMIN > DIRECTOR > MUSICIAN
      * hasRole('DIRECTOR') lascia passare anche l'admin.
      */
     @Bean

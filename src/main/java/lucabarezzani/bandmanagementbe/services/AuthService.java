@@ -24,26 +24,25 @@ public class AuthService {
     
     private final UserRepository userRepository;
     private final InstrumentRepository instrumentRepository;
-    private final PasswordEncoder passwordEncoder;
     private final TokenTools tokenTools;
+    private final PasswordEncoder bcrypt;
 
-    public AuthService(UserRepository userRepository, InstrumentRepository instrumentRepository,
-                       PasswordEncoder passwordEncoder, TokenTools tokenTools) {
+    public AuthService(UserRepository userRepository, InstrumentRepository instrumentRepository, TokenTools tokenTools, PasswordEncoder bcrypt) {
         this.userRepository = userRepository;
         this.instrumentRepository = instrumentRepository;
-        this.passwordEncoder = passwordEncoder;
         this.tokenTools = tokenTools;
+        this.bcrypt = bcrypt;
     }
 
     public LoginResponsePayload login(LoginRequestPayload request) {
         // Stesso messaggio se lo username non esiste o la password è sbagliata:
         // così nessuno può scoprire quali username sono registrati.
         User user = userRepository.findByUsername(request.username())
-                .filter(u -> passwordEncoder.matches(request.password(), u.getPassword()))
+                .filter(u -> bcrypt.matches(request.password(), u.getPassword()))
                 .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
 
         if (!user.isEnabled()) {
-            throw new DisabledException("Account disabled: please contact the band secretary");
+            throw new DisabledException("Account disabled");
         }
 
         return new LoginResponsePayload(tokenTools.generateToken(user));
@@ -61,7 +60,7 @@ public class AuthService {
 
         User user = new User();
         user.setUsername(request.username());
-        user.setPassword(passwordEncoder.encode(request.password()));
+        user.setPassword(bcrypt.encode(request.password()));
         user.setEmail(request.email());
         user.setFirstName(request.firstName());
         user.setLastName(request.lastName());

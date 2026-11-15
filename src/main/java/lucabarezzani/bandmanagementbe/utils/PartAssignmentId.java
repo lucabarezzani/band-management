@@ -19,15 +19,14 @@ public class PartAssignmentId implements Serializable {
     @Column(name = "user_id")
     private UUID userId;
  
-    @Column(name = "piece_id")
-    private UUID pieceId;
+    private ConcertPieceId concertPieceId;
 
     public PartAssignmentId() {
     }
  
-    public PartAssignmentId(UUID userId, UUID pieceId) {
+    public PartAssignmentId(UUID userId, ConcertPieceId concertPieceId) {
         this.userId = userId;
-        this.pieceId = pieceId;
+        this.concertPieceId = concertPieceId;
     }
  
     public UUID getUserId() {
@@ -38,12 +37,12 @@ public class PartAssignmentId implements Serializable {
         this.userId = userId;
     }
  
-    public UUID getPieceId() {
-        return pieceId;
+    public ConcertPieceId getConcertPieceId() {
+        return concertPieceId;
     }
  
-    public void setPieceId(UUID pieceId) {
-        this.pieceId = pieceId;
+    public void setConcertPieceId(ConcertPieceId concertPieceId) {
+        this.concertPieceId = concertPieceId;
     }
  
     @Override
@@ -51,11 +50,11 @@ public class PartAssignmentId implements Serializable {
         if (this == o) return true;
         if (!(o instanceof PartAssignmentId that)) return false;
         return Objects.equals(userId, that.userId)
-                && Objects.equals(pieceId, that.pieceId);
+                && Objects.equals(concertPieceId, that.concertPieceId);
     }
  
     @Override
     public int hashCode() {
-        return Objects.hash(userId, pieceId);
+        return Objects.hash(userId, concertPieceId);
     }
 }

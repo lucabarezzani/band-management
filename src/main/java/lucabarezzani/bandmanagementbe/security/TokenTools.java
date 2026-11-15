@@ -1,10 +1,12 @@
 package lucabarezzani.bandmanagementbe.security;
 
 import java.util.Date;
+import java.util.UUID;
 
 import javax.crypto.SecretKey;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
@@ -14,6 +16,7 @@ import io.jsonwebtoken.security.Keys;
 import lucabarezzani.bandmanagementbe.entities.User;
 import lucabarezzani.bandmanagementbe.utils.exceptions.UnauthorizedException;
 
+@Service 
 public class TokenTools {
 
     private final SecretKey key;
@@ -58,16 +61,15 @@ public class TokenTools {
         }
     }
 
-    /**
-     * Restituisce lo username contenuto nel token.
-     * Da chiamare DOPO validateToken: qui si dà per scontato che il token sia valido.
-     */
-    public String extractId(String token) {
-        return Jwts.parser()
+
+    public UUID extractId(String token) {
+        return UUID.fromString(
+            Jwts.parser()
                 .verifyWith(key)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload()
-                .getSubject();
+                .getSubject()
+        );
     }
 }

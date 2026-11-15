@@ -12,6 +12,7 @@ import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinColumns;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
@@ -30,11 +31,14 @@ public class PartAssignment {
     @JoinColumn (name ="user_id")
     private User user;
 
-    @MapsId("pieceId")
+    @MapsId("concertPieceId")
     @ManyToOne(fetch = FetchType.LAZY)
     @OnDelete(action = OnDeleteAction.CASCADE)
-    @JoinColumn (name ="piece_id", nullable = false)
-    private Piece piece;
+    @JoinColumns({
+        @JoinColumn(name = "concert_id", referencedColumnName = "concert_id"),
+        @JoinColumn(name = "piece_id", referencedColumnName = "piece_id")
+})
+    private ConcertPiece concertPiece;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @OnDelete(action = OnDeleteAction.CASCADE)
@@ -55,9 +59,9 @@ public class PartAssignment {
 
     public PartAssignment() {}
 
-    public PartAssignment(User user, Piece piece, Part part, Boolean auto) {
+    public PartAssignment(User user, ConcertPiece concertPiece, Part part, Boolean auto) {
         this.user = user;
-        this.piece = piece;
+        this.concertPiece = concertPiece;
         this.part = part;
         this.auto = auto;
     }
@@ -70,8 +74,8 @@ public class PartAssignment {
         return user;
     }
 
-    public Piece getPiece() {
-        return piece;
+    public ConcertPiece getConcertPiece() {
+        return concertPiece;
     }
 
     public Part getPart() {
@@ -103,7 +107,7 @@ public class PartAssignment {
     public String toString() {
         return "PartAssignment [id=" + id + 
         ", user=" + (user != null ? user.getId() : null) + 
-        ", piece=" + (piece != null ? piece.getId() : null) + 
+        ", piece=" + (concertPiece != null ? concertPiece.getId() : null) + 
         ", part=" + (part != null ? part.getId() : null) + 
         ", auto=" + auto + 
         ", createdAt=" + createdAt + 
