@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
@@ -32,10 +33,12 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final InstrumentService instrumentService;
+    private final PasswordEncoder bcrypt;
 
-    public UserService(UserRepository userRepository, InstrumentService instrumentService) {
+    public UserService(UserRepository userRepository, InstrumentService instrumentService, PasswordEncoder bcrypt) {
         this.userRepository = userRepository;
         this.instrumentService = instrumentService;
+        this.bcrypt = bcrypt;
     }
 
     public UserPayload getUserPayload(User u) {
@@ -99,7 +102,7 @@ public class UserService {
         User toCreate = new User();
         toCreate.setUsername(payload.username());
         toCreate.setEmail(payload.email());
-        toCreate.setPassword(payload.password());
+        toCreate.setPassword(bcrypt.encode(payload.password()));
         toCreate.setFirstName(payload.firstName());
         toCreate.setLastName(payload.lastName());
         toCreate.setPhone(payload.phone());

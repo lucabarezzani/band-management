@@ -46,8 +46,7 @@ public class UserController {
         return userService.search(uf, pageable);
     }
 
-    @GetMapping()
-    @RequestMapping ("/{id}")
+    @GetMapping("/{id}")
     public UserPayload getUser(@PathVariable UUID id) {
         return userService.findById(id);
     }
