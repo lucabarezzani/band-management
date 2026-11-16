@@ -1,12 +1,14 @@
 package lucabarezzani.bandmanagementbe.controllers;
 
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.validation.Valid;
 import lucabarezzani.bandmanagementbe.entities.User;
 import lucabarezzani.bandmanagementbe.services.UserService;
 import lucabarezzani.bandmanagementbe.utils.UserFilters;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateUserPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateAvatarPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdatePasswordPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserInstrumentPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserPayload;
@@ -23,6 +25,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -73,6 +76,11 @@ public class UserController {
     @PutMapping("/me")
     public UserPayload updateMeFull(@AuthenticationPrincipal User currentUser, @RequestBody @Valid UpdateUserPayload user) {
         return userService.updateUserFull(currentUser.getId(), user);
+    }
+
+    @PutMapping("/me/avatar")
+    public UserPayload changeMyAvatar(@AuthenticationPrincipal User currentUser, @RequestParam("file") MultipartFile file) {
+        return userService.changeMyAvatar(currentUser.getId(), file);
     }
 
     @PatchMapping("/{id}/instrument")

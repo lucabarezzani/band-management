@@ -1,5 +1,6 @@
 package lucabarezzani.bandmanagementbe.services;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -10,10 +11,14 @@ import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import com.cloudinary.Cloudinary;
+import com.cloudinary.utils.ObjectUtils;
+
+import jakarta.annotation.Resource;
 import jakarta.transaction.Transactional;
 import lucabarezzani.bandmanagementbe.entities.Instrument;
 import lucabarezzani.bandmanagementbe.entities.User;
@@ -36,6 +41,9 @@ public class UserService {
     private final UserRepository userRepository;
     private final InstrumentService instrumentService;
     private final PasswordEncoder bcrypt;
+
+    @Resource 
+    private Cloudinary cloudinary;
 
     public UserService(UserRepository userRepository, InstrumentService instrumentService, PasswordEncoder bcrypt) {
         this.userRepository = userRepository;
@@ -268,5 +276,35 @@ public class UserService {
         }
 
         throw new IllegalArgumentException("The old password is not right");
+    }
+
+    @Transactional 
+    public UserPayload changeMyAvatar (UUID id, MultipartFile file) {
+        User found = userRepository.findById(id).orElseThrow(() -> new NotFoundException("user with id " + id + " is not found"));
+
+        if (file.isEmpty()) {
+            throw new BadRequestException("file is required");
+        }
+
+        String oldPublicId = found.getAvatarPublicId();
+
+        try{
+            Map uploaded = cloudinary.uploader().upload(file.getBytes(), ObjectUtils.asMap("folder", "band-management/avatars"));
+
+            found.setAvatarPublicId((String) uploaded.get("public_id"));
+            found.setAvatarUrl((String) uploaded.get("secure_url"));
+
+            User saved = userRepository.saveAndFlush(found);
+            
+            if (oldPublicId != null) {
+                cloudinary.uploader().destroy(oldPublicId, ObjectUtils.emptyMap());
+            }
+
+            return getUserPayload(saved);
+
+        } catch (IOException ex){
+            ex.printStackTrace();
+            throw new RuntimeException("error while uploading the avatar: " + ex.getMessage());
+        }
     }
 }
