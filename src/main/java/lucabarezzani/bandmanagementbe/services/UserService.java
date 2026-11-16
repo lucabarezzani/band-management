@@ -29,7 +29,8 @@ import lucabarezzani.bandmanagementbe.utils.exceptions.BadRequestException;
 import lucabarezzani.bandmanagementbe.utils.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateUserPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.ReorderInstrumentMembersPayload;
-import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdatePasswordPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateMyPasswordPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdatePasswordAdminPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserInstrumentPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserStatusPayload;
@@ -263,7 +264,7 @@ public class UserService {
     }
 
     @Transactional
-    public UserPayload changeMyPassword(UUID id, UpdatePasswordPayload payload) {
+    public UserPayload changeMyPassword(UUID id, UpdateMyPasswordPayload payload) {
         User toUpdate = userRepository.findById(id).orElseThrow(() -> new NotFoundException("user with id " + id + " is not found"));
         
         if (bcrypt.matches(payload.oldPassword(), toUpdate.getPassword())) {
@@ -276,6 +277,20 @@ public class UserService {
         }
 
         throw new IllegalArgumentException("The old password is not right");
+    }
+
+    @Transactional
+    public UserPayload changePassword(UUID id, UpdatePasswordAdminPayload payload) {
+        User toUpdate = userRepository.findById(id).orElseThrow(() -> new NotFoundException("user with id " + id + " is not found"));
+
+        if (!bcrypt.matches(payload.newPassword(), toUpdate.getPassword())) {
+            toUpdate.setPassword(bcrypt.encode(payload.newPassword()));
+
+            User saved = userRepository.save(toUpdate);
+            return getUserPayload(saved);
+        }
+        
+        throw new IllegalArgumentException("The old password should not be equal to the new one!");
     }
 
     @Transactional 
@@ -299,6 +314,28 @@ public class UserService {
             if (oldPublicId != null) {
                 cloudinary.uploader().destroy(oldPublicId, ObjectUtils.emptyMap());
             }
+
+            return getUserPayload(saved);
+
+        } catch (IOException ex){
+            ex.printStackTrace();
+            throw new RuntimeException("error while uploading the avatar: " + ex.getMessage());
+        }
+    }
+
+    @Transactional 
+    public UserPayload deleteAvatar(UUID id) {
+        User user = userRepository.findById(id).orElseThrow(() -> new NotFoundException("user with id " + id + " not found"));
+
+        try{
+            if (user.getAvatarPublicId() != null) {
+                cloudinary.uploader().destroy(user.getAvatarPublicId(), ObjectUtils.emptyMap());
+            }
+
+            user.setAvatarPublicId(null);
+            user.setAvatarUrl(null);
+
+            User saved = userRepository.saveAndFlush(user);
 
             return getUserPayload(saved);
 

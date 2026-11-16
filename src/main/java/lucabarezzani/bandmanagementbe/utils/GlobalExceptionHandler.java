@@ -24,6 +24,7 @@ import tools.jackson.databind.exc.InvalidFormatException;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import lucabarezzani.bandmanagementbe.utils.exceptions.BadRequestException;
+import lucabarezzani.bandmanagementbe.utils.exceptions.DeleteInstrumentException;
 import lucabarezzani.bandmanagementbe.utils.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.exceptions.UnauthorizedException;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.ErrorResponsePayload;
@@ -155,6 +156,19 @@ public class GlobalExceptionHandler {
         ErrorResponsePayload body = new ErrorResponsePayload(message, Instant.now());
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(body);
+    }
+
+    // 409: DeleteInstrumentException
+    @ExceptionHandler(value = DeleteInstrumentException.class, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ResponseEntity<ErrorResponsePayload> handleDeleteInstrumentException(NotFoundException ex) {
+        String message = ex.getMessage();
+
+        ErrorResponsePayload body = new ErrorResponsePayload(message, Instant.now());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT)
             .contentType(MediaType.APPLICATION_JSON)
             .body(body);
     }

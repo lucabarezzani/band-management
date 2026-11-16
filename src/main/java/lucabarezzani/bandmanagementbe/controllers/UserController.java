@@ -8,8 +8,8 @@ import lucabarezzani.bandmanagementbe.entities.User;
 import lucabarezzani.bandmanagementbe.services.UserService;
 import lucabarezzani.bandmanagementbe.utils.UserFilters;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateUserPayload;
-import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateAvatarPayload;
-import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdatePasswordPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateMyPasswordPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdatePasswordAdminPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserInstrumentPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserStatusPayload;
@@ -20,7 +20,9 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -45,6 +47,7 @@ public class UserController {
     }
 
     @GetMapping()
+    @PreAuthorize("hasRole('DIRECTOR')")
     public Page<UserPayload> getUsers(
         @Valid UserFilters uf,
         Pageable pageable
@@ -53,6 +56,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('DIRECTOR')")
     public UserPayload getUser(@PathVariable UUID id) {
         return userService.findById(id);
     }
@@ -63,40 +67,65 @@ public class UserController {
     }
     
     @PostMapping()
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public UserPayload createUser(@RequestBody @Valid CreateUserPayload user) {
         return userService.save(user);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public UserPayload updateUserFull(@PathVariable UUID id, @RequestBody @Valid UpdateUserPayload user) {
         return userService.updateUserFull(id,user);
     }
 
     @PutMapping("/me")
-    public UserPayload updateMeFull(@AuthenticationPrincipal User currentUser, @RequestBody @Valid UpdateUserPayload user) {
+    public UserPayload updateMeFull(@AuthenticationPrincipal User currentUser, 
+                                        @RequestBody @Valid UpdateUserPayload user) {
         return userService.updateUserFull(currentUser.getId(), user);
     }
 
     @PutMapping("/me/avatar")
-    public UserPayload changeMyAvatar(@AuthenticationPrincipal User currentUser, @RequestParam("file") MultipartFile file) {
+    public UserPayload changeMyAvatar(@AuthenticationPrincipal User currentUser, 
+                                        @RequestParam("file") MultipartFile file) {
         return userService.changeMyAvatar(currentUser.getId(), file);
     }
 
     @PatchMapping("/{id}/instrument")
+    @PreAuthorize("hasRole('DIRECTOR')")
     public UserPayload changeInstrument(@PathVariable UUID id,
                                         @RequestBody @Valid UpdateUserInstrumentPayload payload) {
         return userService.changeInstrument(id, payload);
     }
 
     @PatchMapping("/{id}/status")
+    @PreAuthorize("hasRole('ADMIN')")
     public UserPayload changeStatus(@PathVariable UUID id,
                                         @RequestBody @Valid UpdateUserStatusPayload payload) {
         return userService.changeStatus(id, payload);
     }
 
     @PatchMapping("/me/password")
-    public UserPayload changeMyPassword(@AuthenticationPrincipal User currentUser, @RequestBody @Valid UpdatePasswordPayload payload) {
+    public UserPayload changeMyPassword(@AuthenticationPrincipal User currentUser, 
+                                            @RequestBody @Valid UpdateMyPasswordPayload payload) {
         return userService.changeMyPassword(currentUser.getId(), payload);
+    }
+
+    @PatchMapping("/{id}/password")
+    @PreAuthorize("hasRole('ADMIN')")
+    public UserPayload changePassword(@PathVariable UUID id, 
+                                            @RequestBody @Valid UpdatePasswordAdminPayload payload) {
+        return userService.changePassword(id, payload);
+    }
+
+    @DeleteMapping("/{id}/avatar")
+    @PreAuthorize("hasRole('ADMIN')")
+    public UserPayload deleteAvatar(@PathVariable UUID id) {
+        return userService.deleteAvatar(id);
+    }
+
+    @DeleteMapping("/me/avatar")
+    public UserPayload deleteMyAvatar(@AuthenticationPrincipal User currentUser, @PathVariable UUID id) {
+        return userService.deleteAvatar(currentUser.getId());
     }
 }

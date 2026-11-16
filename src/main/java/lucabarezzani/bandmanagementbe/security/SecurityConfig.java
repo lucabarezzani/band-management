@@ -83,7 +83,6 @@ public class SecurityConfig {
 
     /**
      * ADMIN > DIRECTOR > MUSICIAN
-     * hasRole('DIRECTOR') lascia passare anche l'admin.
      */
     @Bean
     public static RoleHierarchy roleHierarchy() {
