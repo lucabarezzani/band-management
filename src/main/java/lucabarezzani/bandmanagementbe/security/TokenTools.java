@@ -24,7 +24,6 @@ public class TokenTools {
 
     public TokenTools(@Value("${jwt.secret}") String secret,
                       @Value("${jwt.expiration-ms}") long expirationMs) {
-        // La chiave è in Base64 e deve essere di almeno 256 bit (32 byte), altrimenti jjwt la rifiuta.
         this.key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
         this.expirationMs = expirationMs;
     }
@@ -34,7 +33,6 @@ public class TokenTools {
         return Jwts.builder()
                 .subject(String.valueOf(user.getId()))
                 // Il ruolo nel token serve al frontend per scegliere le viste.
-                // Il backend invece usa il ruolo letto dal database (vedi JwtAuthFilter).
                 .claim("role", user.getRole().name())
                 .issuedAt(now)
                 .expiration(new Date(now.getTime() + expirationMs))

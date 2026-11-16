@@ -3,9 +3,11 @@ package lucabarezzani.bandmanagementbe.controllers;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
+import lucabarezzani.bandmanagementbe.entities.User;
 import lucabarezzani.bandmanagementbe.services.UserService;
 import lucabarezzani.bandmanagementbe.utils.UserFilters;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateUserPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdatePasswordPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserInstrumentPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserStatusPayload;
@@ -16,6 +18,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -50,6 +53,11 @@ public class UserController {
     public UserPayload getUser(@PathVariable UUID id) {
         return userService.findById(id);
     }
+
+    @GetMapping("/me")
+    public UserPayload getMe(@AuthenticationPrincipal User currentUser) {
+        return userService.findById(currentUser.getId());
+    }
     
     @PostMapping()
     @ResponseStatus(HttpStatus.CREATED)
@@ -62,6 +70,11 @@ public class UserController {
         return userService.updateUserFull(id,user);
     }
 
+    @PutMapping("/me")
+    public UserPayload updateMeFull(@AuthenticationPrincipal User currentUser, @RequestBody @Valid UpdateUserPayload user) {
+        return userService.updateUserFull(currentUser.getId(), user);
+    }
+
     @PatchMapping("/{id}/instrument")
     public UserPayload changeInstrument(@PathVariable UUID id,
                                         @RequestBody @Valid UpdateUserInstrumentPayload payload) {
@@ -72,5 +85,10 @@ public class UserController {
     public UserPayload changeStatus(@PathVariable UUID id,
                                         @RequestBody @Valid UpdateUserStatusPayload payload) {
         return userService.changeStatus(id, payload);
+    }
+
+    @PatchMapping("/me/password")
+    public UserPayload changeMyPassword(@AuthenticationPrincipal User currentUser, @RequestBody @Valid UpdatePasswordPayload payload) {
+        return userService.changeMyPassword(currentUser.getId(), payload);
     }
 }

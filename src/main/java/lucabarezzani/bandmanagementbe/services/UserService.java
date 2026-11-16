@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +24,7 @@ import lucabarezzani.bandmanagementbe.utils.exceptions.BadRequestException;
 import lucabarezzani.bandmanagementbe.utils.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateUserPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.ReorderInstrumentMembersPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdatePasswordPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserInstrumentPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserStatusPayload;
@@ -250,5 +252,21 @@ public class UserService {
         return ordered.stream()
             .map(this::getUserPayload)
             .toList();
+    }
+
+    @Transactional
+    public UserPayload changeMyPassword(UUID id, UpdatePasswordPayload payload) {
+        User toUpdate = userRepository.findById(id).orElseThrow(() -> new NotFoundException("user with id " + id + " is not found"));
+        
+        if (bcrypt.matches(payload.oldPassword(), toUpdate.getPassword())) {
+            if (!bcrypt.matches(payload.newPassword(), toUpdate.getPassword())) {
+                toUpdate.setPassword(bcrypt.encode(payload.newPassword()));
+
+                User saved = userRepository.save(toUpdate);
+                return getUserPayload(saved);
+            } else throw new IllegalArgumentException("The old password should not be equal to the new one!");
+        }
+
+        throw new IllegalArgumentException("The old password is not right");
     }
 }

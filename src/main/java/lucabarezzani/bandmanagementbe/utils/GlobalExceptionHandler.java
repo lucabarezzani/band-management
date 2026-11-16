@@ -53,8 +53,8 @@ public class GlobalExceptionHandler {
                 : "Authentication required: please log in";
 
         ErrorResponsePayload body = new ErrorResponsePayload(message, Instant.now());
-
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        HttpStatus status = message.equals("The oldPassword did not match") ? HttpStatus.BAD_REQUEST : HttpStatus.UNAUTHORIZED;
+        return ResponseEntity.status(status)
             .contentType(MediaType.APPLICATION_JSON)
             .body(body);
     }
@@ -77,7 +77,7 @@ public class GlobalExceptionHandler {
 
         ErrorResponsePayload body = new ErrorResponsePayload(message, Instant.now());
 
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
             .contentType(MediaType.APPLICATION_JSON)
             .body(body);
     }
