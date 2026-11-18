@@ -1,11 +1,18 @@
 package lucabarezzani.bandmanagementbe.services;
 
+import java.io.IOException;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import com.cloudinary.Cloudinary;
+import com.cloudinary.utils.ObjectUtils;
+
+import jakarta.annotation.Resource;
 import jakarta.transaction.Transactional;
 import lucabarezzani.bandmanagementbe.entities.Piece;
 import lucabarezzani.bandmanagementbe.repositories.PieceRepository;
@@ -19,6 +26,9 @@ import lucabarezzani.bandmanagementbe.utils.payloads.responses.PiecePayload;
 public class PieceService {
 
     private final PieceRepository pieceRepository;
+
+    @Resource 
+    private Cloudinary cloudinary;
 
     public PieceService(PieceRepository pieceRepository) {
         this.pieceRepository = pieceRepository;
@@ -85,6 +95,31 @@ public class PieceService {
             pieceRepository.delete(found);
         } catch (Exception ex) {
             throw new DeleteException(ex.getMessage());
+        }
+    }
+
+    @Transactional 
+    public PiecePayload updateScore(UUID id, MultipartFile file) {
+        Piece found = pieceRepository.findById(id).orElseThrow(() -> new NotFoundException("piece not found: " + id));
+
+        String oldPublicId = found.getScorePublicId();
+        try{
+            Map uploaded = cloudinary.uploader().upload(file.getBytes(), ObjectUtils.asMap("folder", "band-management/scores"));
+
+            found.setScorePublicId((String) uploaded.get("public_id"));
+            found.setScoreUrl((String) uploaded.get("secure_url"));
+
+            Piece saved = pieceRepository.saveAndFlush(found);
+            
+            if (oldPublicId != null) {
+                cloudinary.uploader().destroy(oldPublicId, ObjectUtils.emptyMap());
+            }
+
+            return getPiecePayload(saved);
+
+        } catch (IOException ex){
+            ex.printStackTrace();
+            throw new RuntimeException("error while uploading the score: " + ex.getMessage());
         }
     }
 

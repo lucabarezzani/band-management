@@ -1,8 +1,10 @@
 package lucabarezzani.bandmanagementbe.controllers;
 
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import jakarta.validation.Valid;
@@ -59,6 +61,13 @@ public class PieceController {
         @RequestBody @Valid CreatePiecePayload payload) {
         return pieceService.updatePiece(id, payload);
     }
+
+    @PutMapping("/{id}/score")
+    @PreAuthorize("hasRole('DIRECTOR')")
+    public PiecePayload updateScore(@PathVariable UUID id,
+        @RequestParam("file") MultipartFile file) {
+            return pieceService.updateScore(id, file);
+        }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('DIRECTOR')")
