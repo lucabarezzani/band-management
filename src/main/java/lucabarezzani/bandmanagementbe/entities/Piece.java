@@ -32,10 +32,10 @@ public class Piece {
     @Column (nullable = false, name = "duration_seconds")
     private int duration;
 
-    @Column (nullable = false, name = "score_url")
+    @Column (name = "score_url")
     private String scoreUrl;
 
-    @Column (nullable = false, name = "score_public_id")
+    @Column (name = "score_public_id")
     private String scorePublicId;
 
     @Column (name = "created_at", updatable = false)

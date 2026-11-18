@@ -9,7 +9,7 @@ import jakarta.transaction.Transactional;
 import lucabarezzani.bandmanagementbe.entities.Instrument;
 import lucabarezzani.bandmanagementbe.repositories.InstrumentRepository;
 import lucabarezzani.bandmanagementbe.utils.enums.SectionEnum;
-import lucabarezzani.bandmanagementbe.utils.exceptions.DeleteInstrumentException;
+import lucabarezzani.bandmanagementbe.utils.exceptions.DeleteException;
 import lucabarezzani.bandmanagementbe.utils.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateInstrumentPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateInstrumentPayload;
@@ -79,7 +79,7 @@ public class InstrumentService {
         try {
             instrumentRepository.delete(instrument);
         } catch (Exception ex) {
-            throw new DeleteInstrumentException(ex.getMessage());
+            throw new DeleteException(ex.getMessage());
         }
     }
 }
