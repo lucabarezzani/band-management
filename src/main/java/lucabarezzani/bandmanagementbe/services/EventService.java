@@ -1,6 +1,7 @@
 package lucabarezzani.bandmanagementbe.services;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
@@ -18,12 +19,16 @@ import lucabarezzani.bandmanagementbe.repositories.EventRepository;
 import lucabarezzani.bandmanagementbe.utils.EventFilters;
 import lucabarezzani.bandmanagementbe.utils.enums.EventEnum;
 import lucabarezzani.bandmanagementbe.utils.exceptions.NotFoundException;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateEventPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.EventPayload;
 
 @Service 
 public class EventService {
     private EventRepository eventRepository;
+    
     private static final ZoneId BAND_ZONE = ZoneId.of("Europe/Rome");
+    private static final LocalDate MIN_DATE = LocalDate.of(2000, 1, 1);
+    private static final LocalDate MAX_DATE = LocalDate.of(2100, 1, 1);
 
     public EventService(EventRepository eventRepository) {
         this.eventRepository = eventRepository;
@@ -61,7 +66,7 @@ public class EventService {
                 rehearsal, concert, service);
     }
 
-    private EventPayload getEventPayload(Event input) {
+    protected EventPayload getEventPayload(Event input) {
         Event e = (Event) Hibernate.unproxy(input);
 
         return switch (e) {
@@ -80,13 +85,24 @@ public class EventService {
         };
     }
 
+    protected void applyCommonFields(Event event, CreateEventPayload payload) {
+        event.setTitle(payload.title());
+        event.setStartsAt(payload.startsAt());
+        event.setMeetingTime(payload.meetingTime());
+        event.setLocation(payload.location());
+        event.setLatitude(payload.latitude());
+        event.setLongitude(payload.longitude());
+        event.setOutdoor(payload.outdoor());
+        event.setNotes(payload.notes());
+    }
+
     public Page<EventPayload> search(Pageable pageable, EventFilters ef) {
         List<Class<? extends Event>> types = ef.type() == null
             ? List.of(Rehearsal.class, Concert.class, ServiceEvent.class)
             : List.of(toEntityClass(ef.type()));
 
-        Instant from = ef.from().atStartOfDay(BAND_ZONE).toInstant();
-        Instant to = ef.from().atStartOfDay(BAND_ZONE).toInstant();
+        Instant from = ef.from() != null ? ef.from().atStartOfDay(BAND_ZONE).toInstant() : MIN_DATE.atStartOfDay(BAND_ZONE).toInstant();
+        Instant to = ef.to() != null ? ef.to().atStartOfDay(BAND_ZONE).toInstant() : MAX_DATE.atStartOfDay(BAND_ZONE).toInstant();
 
         return eventRepository.search(types, from, to, pageable).map(this::getEventPayload);
     }
