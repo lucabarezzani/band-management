@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import jakarta.transaction.Transactional;
 import lucabarezzani.bandmanagementbe.entities.Concert;
 import lucabarezzani.bandmanagementbe.entities.Event;
 import lucabarezzani.bandmanagementbe.entities.Rehearsal;
@@ -109,5 +110,11 @@ public class EventService {
 
     public EventPayload getById(UUID eventId) {
         return getEventPayload(eventRepository.findById(eventId).orElseThrow(() -> new NotFoundException("event with id " + eventId + " is not found")));
+    }
+
+    @Transactional 
+    public void delete(UUID eventId) {
+        Event found = eventRepository.findById(eventId).orElseThrow(() -> new NotFoundException("event with id " + eventId + " is not found"));
+        eventRepository.delete(found);
     }
 }
