@@ -36,6 +36,7 @@ public class RehearsalController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('DIRECTOR')")
     public EventPayload updateRehearsal(@PathVariable UUID id, @RequestBody CreateRehearsalPayload payload) {
         return rService.update(id,payload);
     }

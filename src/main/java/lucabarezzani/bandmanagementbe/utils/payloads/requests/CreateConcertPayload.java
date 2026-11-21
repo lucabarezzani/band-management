@@ -7,6 +7,8 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import lucabarezzani.bandmanagementbe.utils.enums.SiaeStatusEnum;
+import lucabarezzani.bandmanagementbe.utils.enums.UniformEnum;
 
 public record CreateConcertPayload(
     @NotBlank(message = "title is required")
@@ -34,5 +36,12 @@ public record CreateConcertPayload(
     Boolean outdoor,
 
     @Size(max = 2000, message = "notes can be at most 2000 characters")
-    String notes
+    String notes,
+
+    @NotNull (message = "uniform is required")
+    UniformEnum uniform,
+
+    @NotNull(message = "siae status is required")
+    SiaeStatusEnum siaeStatus
+
 ) implements CreateEventPayload {}

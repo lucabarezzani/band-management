@@ -8,7 +8,9 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import lucabarezzani.bandmanagementbe.utils.enums.ServiceStatusEnum;
 import lucabarezzani.bandmanagementbe.utils.enums.ServiceTypeEnum;
+import lucabarezzani.bandmanagementbe.utils.enums.UniformEnum;
 
 public record CreateServicePayload(
     @NotBlank(message = "title is required")
@@ -48,6 +50,7 @@ public record CreateServicePayload(
         @NotNull(message = "responseDeadline is required")
         Instant responseDeadline,
 
-        @Size(max = 100, message = "uniform can be at most 100 characters")
-        String uniform
+        UniformEnum uniform,
+
+        ServiceStatusEnum status
 ) implements CreateEventPayload {}

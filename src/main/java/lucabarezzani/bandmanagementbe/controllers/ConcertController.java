@@ -1,0 +1,42 @@
+package lucabarezzani.bandmanagementbe.controllers;
+
+import java.util.UUID;
+
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.validation.Valid;
+import lucabarezzani.bandmanagementbe.entities.User;
+import lucabarezzani.bandmanagementbe.services.ConcertService;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateConcertPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.responses.EventPayload;
+
+@RestController 
+@RequestMapping("/api/concerts")
+public class ConcertController {
+    
+    private ConcertService concertService;
+
+    public ConcertController (ConcertService concertService) {
+        this.concertService = concertService;
+    }
+    
+    @PostMapping 
+    @PreAuthorize("hasRole('DIRECTOR')")
+    public EventPayload create(@RequestBody @Valid CreateConcertPayload payload,
+        @AuthenticationPrincipal User currentUser) {
+        return concertService.save(payload, currentUser);
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('DIRECTOR')")
+    public EventPayload updateConcert(@PathVariable UUID id, @RequestBody CreateConcertPayload payload) {
+        return concertService.update(id,payload);
+    }
+}
