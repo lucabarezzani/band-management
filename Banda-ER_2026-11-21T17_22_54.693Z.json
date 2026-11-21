@@ -1189,20 +1189,6 @@
           "comment": "",
           "size": "",
           "values": []
-        },
-        {
-          "id": "k2ry62lA2wwggrCYSDgRE",
-          "name": "present",
-          "type": "BOOLEAN",
-          "default": "",
-          "check": "",
-          "primary": false,
-          "unique": false,
-          "notNull": false,
-          "increment": false,
-          "comment": "",
-          "size": "",
-          "values": []
         }
       ],
       "comment": "",

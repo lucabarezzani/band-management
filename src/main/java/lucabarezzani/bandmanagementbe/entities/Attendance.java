@@ -45,9 +45,6 @@ public class Attendance {
     @Column(length = 400)
     private String reason;
 
-    @Column 
-    private Boolean present;
-
     @Column(name = "created_at")
     @CreationTimestamp 
     private Instant createdAt;
@@ -58,14 +55,13 @@ public class Attendance {
 
     public Attendance() {}
 
-    public Attendance(UUID id, User user, Event event, ResponseEnum response, String reason, Boolean present,
+    public Attendance(UUID id, User user, Event event, ResponseEnum response, String reason,
             Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.user = user;
         this.event = event;
         this.response = response;
         this.reason = reason;
-        this.present = present;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -106,14 +102,6 @@ public class Attendance {
         this.reason = reason;
     }
 
-    public Boolean getPresent() {
-        return present;
-    }
-
-    public void setPresent(Boolean present) {
-        this.present = present;
-    }
-
     public Instant getCreatedAt() {
         return createdAt;
     }
@@ -137,7 +125,6 @@ public class Attendance {
         ", event=" + (event != null ? event.getId() : null) + 
         ", response=" + response + 
         ", reason=" + reason + 
-        ", present=" + present + 
         ", createdAt=" + createdAt + 
         ", updatedAt=" + updatedAt + "]";
     }
