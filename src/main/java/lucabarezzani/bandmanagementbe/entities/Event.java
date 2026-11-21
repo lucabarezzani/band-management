@@ -64,7 +64,7 @@ public abstract class Event {
 
     @Column(nullable = false, name = "updated_at")
     @UpdateTimestamp 
-    private Instant updated_at;
+    private Instant updatedAt;
 
     public Event(){}
 
@@ -165,12 +165,12 @@ public abstract class Event {
         this.createdAt = createdAt;
     }
 
-    public Instant getUpdated_at() {
-        return updated_at;
+    public Instant getUpdatedAt() {
+        return updatedAt;
     }
 
-    public void setUpdated_at(Instant updated_at) {
-        this.updated_at = updated_at;
+    public void setUpdatedAt(Instant updatedAt) {
+        this.updatedAt = updatedAt;
     }
 
     @Override

@@ -25,7 +25,7 @@ public class Concert extends Event {
 
     @Column(nullable = false)
     @Enumerated (EnumType.STRING)
-    private List<UniformEnum> uniform;
+    private UniformEnum uniform;
 
     @OneToMany (mappedBy = "concert")
     @OrderBy ("position")
@@ -37,13 +37,13 @@ public class Concert extends Event {
 
     public Concert(String title, Instant startsAt, Instant meetingTime, String location, Double latitude,
             Double longitude, Boolean outdoor, String notes, User createdBy, SiaeStatusEnum siaeStatus,
-            List<UniformEnum> uniform) {
+            UniformEnum uniform) {
         super(title, startsAt, meetingTime, location, latitude, longitude, outdoor, notes, createdBy);
         this.siaeStatus = siaeStatus;
         this.uniform = uniform;
     }
 
-    public Concert(SiaeStatusEnum siaeStatus, List<UniformEnum> uniform) {
+    public Concert(SiaeStatusEnum siaeStatus, UniformEnum uniform) {
         this.siaeStatus = siaeStatus;
         this.uniform = uniform;
     }
@@ -56,11 +56,11 @@ public class Concert extends Event {
         this.siaeStatus = siaeStatus;
     }
 
-    public List<UniformEnum> getUniform() {
+    public UniformEnum getUniform() {
         return uniform;
     }
 
-    public void setUniform(List<UniformEnum> uniform) {
+    public void setUniform(UniformEnum uniform) {
         this.uniform = uniform;
     }
 

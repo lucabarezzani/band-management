@@ -15,7 +15,7 @@ import lucabarezzani.bandmanagementbe.utils.enums.UniformEnum;
 @Entity
 @Table (name = "services")
 @PrimaryKeyJoinColumn(name = "event_id")
-public class Service extends Event {
+public class ServiceEvent extends Event {
     
     @Column (nullable = false, name = "service_type")
     @Enumerated (EnumType.STRING)
@@ -35,11 +35,11 @@ public class Service extends Event {
     @Enumerated (EnumType.STRING)
     private UniformEnum uniform;
 
-    public Service(){
+    public ServiceEvent(){
         super();
     }
 
-    public Service(ServiceTypeEnum serviceType, int quorum, Instant responseDeadline, ServiceStatusEnum status,
+    public ServiceEvent(ServiceTypeEnum serviceType, int quorum, Instant responseDeadline, ServiceStatusEnum status,
             UniformEnum uniform) {
         this.serviceType = serviceType;
         this.quorum = quorum;
@@ -48,7 +48,7 @@ public class Service extends Event {
         this.uniform = uniform;
     }
 
-    public Service(String title, Instant startsAt, Instant meetingTime, String location, Double latitude,
+    public ServiceEvent(String title, Instant startsAt, Instant meetingTime, String location, Double latitude,
             Double longitude, Boolean outdoor, String notes, User createdBy, ServiceTypeEnum serviceType, int quorum,
             Instant responseDeadline, ServiceStatusEnum status, UniformEnum uniform) {
         super(title, startsAt, meetingTime, location, latitude, longitude, outdoor, notes, createdBy);
