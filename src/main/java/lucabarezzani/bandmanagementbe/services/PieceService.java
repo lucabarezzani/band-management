@@ -35,7 +35,7 @@ public class PieceService {
         this.pieceRepository = pieceRepository;
     }
 
-    private PiecePayload getPiecePayload(Piece piece) {
+    protected PiecePayload getPiecePayload(Piece piece) {
         return new PiecePayload(piece.getId(),
             piece.getTitle(),
             piece.getComposer(),

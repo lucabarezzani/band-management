@@ -49,15 +49,30 @@ public class ConcertPiece {
 
     public ConcertPiece() {}
 
-    public ConcertPiece(ConcertPieceId id, int position, Instant createdAt, Instant updatedAt) {
-        this.id = id;
+    public ConcertPiece(Concert concert, Piece piece, int position, Instant createdAt, Instant updatedAt) {
+        this.concert = concert;
+        this.piece = piece;
         this.position = position;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
 
+    public ConcertPiece(Concert concert, Piece piece, int position) {
+        this.concert = concert;
+        this.piece = piece;
+        this.position = position;
+    }
+
     public ConcertPieceId getId() {
         return id;
+    }
+
+    public Concert getConcert() {
+        return concert;
+    }
+
+    public Piece getPiece() {
+        return piece;
     }
 
     public int getPosition() {

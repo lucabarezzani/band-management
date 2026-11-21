@@ -55,7 +55,7 @@ public class UserService {
         this.bcrypt = bcrypt;
     }
 
-    public UserPayload getUserPayload(User u) {
+    private UserPayload getUserPayload(User u) {
         return new UserPayload(
             u.getId(),
             u.getUsername(),

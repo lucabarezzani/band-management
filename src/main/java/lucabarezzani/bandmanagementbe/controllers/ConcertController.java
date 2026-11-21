@@ -15,7 +15,15 @@ import jakarta.validation.Valid;
 import lucabarezzani.bandmanagementbe.entities.User;
 import lucabarezzani.bandmanagementbe.services.ConcertService;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateConcertPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateSetlistPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateSiaeStatusPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.EventPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.responses.SetlistPayload;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 @RestController 
 @RequestMapping("/api/concerts")
@@ -26,6 +34,14 @@ public class ConcertController {
     public ConcertController (ConcertService concertService) {
         this.concertService = concertService;
     }
+
+    @GetMapping("/{id}/setlist")
+    public SetlistPayload getSetlist(@RequestParam UUID concertId) {
+        return concertService.getSetlist(concertId);
+    }
+
+    // TODO api PUBBLICA per esportare la scaletta del concerto in PDF
+    
     
     @PostMapping 
     @PreAuthorize("hasRole('DIRECTOR')")
@@ -36,7 +52,19 @@ public class ConcertController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('DIRECTOR')")
-    public EventPayload updateConcert(@PathVariable UUID id, @RequestBody CreateConcertPayload payload) {
+    public EventPayload updateConcert(@PathVariable UUID id, @RequestBody @Valid CreateConcertPayload payload) {
         return concertService.update(id,payload);
+    }
+
+    @PutMapping("/{id}/setlist")
+    @PreAuthorize("hasRole('DIRECTOR')")
+    public SetlistPayload updateSetlist(@PathVariable UUID id, @RequestBody @Valid UpdateSetlistPayload payload) {
+        return concertService.updateSetlist(id, payload);
+    }
+
+    @PatchMapping("/{id}/siae-status")
+    @PreAuthorize("hasRole('DIRECTOR')")
+    public EventPayload updateSiaeStatus(@PathVariable UUID id, @RequestBody @Valid UpdateSiaeStatusPayload payload) {
+        return concertService.updateSiaeStatus(id, payload);
     }
 }
