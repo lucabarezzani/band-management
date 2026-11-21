@@ -16,9 +16,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity 
-@Table (name = "parts")
+@Table (name = "parts", 
+    uniqueConstraints = @UniqueConstraint(
+               name = "uk_parts_piece_instrument_voice",
+               columnNames = {"piece_id", "instrument_id", "voice"}))
 public class Part {
     @Id 
     @GeneratedValue 

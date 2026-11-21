@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -45,6 +46,8 @@ public class UserService {
 
     @Resource 
     private Cloudinary cloudinary;
+
+    private static final Set<String> ALLOWED_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
 
     public UserService(UserRepository userRepository, InstrumentService instrumentService, PasswordEncoder bcrypt) {
         this.userRepository = userRepository;
@@ -304,18 +307,21 @@ public class UserService {
         String oldPublicId = found.getAvatarPublicId();
 
         try{
-            Map uploaded = cloudinary.uploader().upload(file.getBytes(), ObjectUtils.asMap("folder", "band-management/avatars"));
+            if (ALLOWED_TYPES.contains(file.getContentType())) {
+                Map uploaded = cloudinary.uploader().upload(file.getBytes(), ObjectUtils.asMap("folder", "band-management/avatars"));
 
-            found.setAvatarPublicId((String) uploaded.get("public_id"));
-            found.setAvatarUrl((String) uploaded.get("secure_url"));
+                found.setAvatarPublicId((String) uploaded.get("public_id"));
+                found.setAvatarUrl((String) uploaded.get("secure_url"));
 
-            User saved = userRepository.saveAndFlush(found);
-            
-            if (oldPublicId != null) {
-                cloudinary.uploader().destroy(oldPublicId, ObjectUtils.emptyMap());
+                User saved = userRepository.saveAndFlush(found);
+                
+                if (oldPublicId != null) {
+                    cloudinary.uploader().destroy(oldPublicId, ObjectUtils.emptyMap());
+                }
+                return getUserPayload(saved);
             }
 
-            return getUserPayload(saved);
+            throw new BadRequestException("avatar must be a JPEG, PNG or WEBP image");
 
         } catch (IOException ex){
             ex.printStackTrace();

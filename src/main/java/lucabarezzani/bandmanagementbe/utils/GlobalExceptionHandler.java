@@ -23,6 +23,7 @@ import tools.jackson.databind.exc.InvalidFormatException;
 
 import org.springframework.dao.DataIntegrityViolationException;
 
+import lucabarezzani.bandmanagementbe.utils.exceptions.AlreadyExistsException;
 import lucabarezzani.bandmanagementbe.utils.exceptions.BadRequestException;
 import lucabarezzani.bandmanagementbe.utils.exceptions.DeleteException;
 import lucabarezzani.bandmanagementbe.utils.exceptions.NotFoundException;
@@ -164,6 +165,19 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(value = DeleteException.class, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CONFLICT)
     public ResponseEntity<ErrorResponsePayload> handleDeleteException(DeleteException ex) {
+        String message = ex.getMessage();
+
+        ErrorResponsePayload body = new ErrorResponsePayload(message, Instant.now());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(body);
+    }
+
+    // 409: AlreadyExistsException
+    @ExceptionHandler(value = AlreadyExistsException.class, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ResponseEntity<ErrorResponsePayload> handleAlreadyExistsException(AlreadyExistsException ex) {
         String message = ex.getMessage();
 
         ErrorResponsePayload body = new ErrorResponsePayload(message, Instant.now());

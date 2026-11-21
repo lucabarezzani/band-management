@@ -17,6 +17,7 @@ import jakarta.transaction.Transactional;
 import lucabarezzani.bandmanagementbe.entities.Piece;
 import lucabarezzani.bandmanagementbe.repositories.PieceRepository;
 import lucabarezzani.bandmanagementbe.utils.PieceFilters;
+import lucabarezzani.bandmanagementbe.utils.exceptions.BadRequestException;
 import lucabarezzani.bandmanagementbe.utils.exceptions.DeleteException;
 import lucabarezzani.bandmanagementbe.utils.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreatePiecePayload;
@@ -103,24 +104,29 @@ public class PieceService {
         Piece found = pieceRepository.findById(id).orElseThrow(() -> new NotFoundException("piece not found: " + id));
 
         String oldPublicId = found.getScorePublicId();
-        try{
-            Map uploaded = cloudinary.uploader().upload(file.getBytes(), ObjectUtils.asMap("folder", "band-management/scores"));
+        if (file.getContentType().equals("application/pdf")) {
+            try{
+                if (file.getBytes().length > 0) {
+                    Map uploaded = cloudinary.uploader().upload(file.getBytes(), ObjectUtils.asMap("folder", "band-management/scores", "resource_type", "auto"));
 
-            found.setScorePublicId((String) uploaded.get("public_id"));
-            found.setScoreUrl((String) uploaded.get("secure_url"));
+                    found.setScorePublicId((String) uploaded.get("public_id"));
+                    found.setScoreUrl((String) uploaded.get("secure_url"));
 
-            Piece saved = pieceRepository.saveAndFlush(found);
-            
-            if (oldPublicId != null) {
-                cloudinary.uploader().destroy(oldPublicId, ObjectUtils.emptyMap());
+                    Piece saved = pieceRepository.saveAndFlush(found);
+                    
+                    if (oldPublicId != null)
+                        cloudinary.uploader().destroy(oldPublicId, ObjectUtils.emptyMap());
+
+                    return getPiecePayload(saved);
+                }
+                
+                throw new BadRequestException("uploaded file must contain something at least");
+            } catch (IOException ex){
+                ex.printStackTrace();
+                throw new RuntimeException("error while uploading the score: " + ex.getMessage());
             }
-
-            return getPiecePayload(saved);
-
-        } catch (IOException ex){
-            ex.printStackTrace();
-            throw new RuntimeException("error while uploading the score: " + ex.getMessage());
         }
-    }
 
+        throw new BadRequestException("uploaded file must be a pdf");
+    }
 }
