@@ -1,5 +1,6 @@
 package lucabarezzani.bandmanagementbe.controllers;
 
+import lucabarezzani.bandmanagementbe.services.AttendanceService;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -13,12 +14,16 @@ import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdatePasswordAdmi
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserInstrumentPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserStatusPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.responses.AttendanceResponsePayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.UserPayload;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -41,10 +46,12 @@ import org.springframework.web.bind.annotation.PutMapping;
 @RequestMapping("/api/users")
 public class UserController {
 
+    private final AttendanceService attendanceService;
     private final UserService userService;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, AttendanceService attendanceService) {
         this.userService = userService;
+        this.attendanceService = attendanceService;
     }
 
     @GetMapping()
@@ -66,6 +73,14 @@ public class UserController {
     public UserPayload getMe(@AuthenticationPrincipal User currentUser) {
         return userService.findById(currentUser.getId());
     }
+
+    @GetMapping("/me/responses")
+    public List<AttendanceResponsePayload> getMyResponses(@AuthenticationPrincipal User currentUser, 
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return attendanceService.getMyResponses(currentUser,from,to);
+    }
+    
     
     @PostMapping()
     @PreAuthorize("hasRole('ADMIN')")

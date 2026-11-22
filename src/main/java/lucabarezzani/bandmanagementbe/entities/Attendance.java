@@ -9,24 +9,22 @@ import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lucabarezzani.bandmanagementbe.utils.AttendanceId;
 import lucabarezzani.bandmanagementbe.utils.enums.ResponseEnum;
 
 @Entity 
 @Table (name = "attendances")
 public class Attendance {
 
-    @Id 
-    @GeneratedValue 
-    @Column(name = "attendance_id")
-    private UUID id;
+    @EmbeddedId 
+    private AttendanceId id = new AttendanceId();
 
     @ManyToOne 
     @OnDelete(action = OnDeleteAction.CASCADE)
@@ -55,9 +53,9 @@ public class Attendance {
 
     public Attendance() {}
 
-    public Attendance(UUID id, User user, Event event, ResponseEnum response, String reason,
+    public Attendance(User user, Event event, ResponseEnum response, String reason,
             Instant createdAt, Instant updatedAt) {
-        this.id = id;
+        this.id = new AttendanceId(user.getId(), event.getId());
         this.user = user;
         this.event = event;
         this.response = response;
@@ -66,8 +64,8 @@ public class Attendance {
         this.updatedAt = updatedAt;
     }
 
-    public UUID getId() {
-        return id;
+    public AttendanceId getId() {
+        return this.id;
     }
 
     public User getUser() {
@@ -120,8 +118,8 @@ public class Attendance {
 
     @Override
     public String toString() {
-        return "Attendance [id=" + id + 
-        ", user=" + (user != null ? user.getId() : null) + 
+        return "Attendance [" +
+        "user=" + (user != null ? user.getId() : null) + 
         ", event=" + (event != null ? event.getId() : null) + 
         ", response=" + response + 
         ", reason=" + reason + 

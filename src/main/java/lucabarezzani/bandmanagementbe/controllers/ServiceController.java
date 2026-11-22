@@ -1,5 +1,6 @@
 package lucabarezzani.bandmanagementbe.controllers;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -13,17 +14,34 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
 import lucabarezzani.bandmanagementbe.entities.User;
+import lucabarezzani.bandmanagementbe.services.AttendanceService;
 import lucabarezzani.bandmanagementbe.services.ServiceEventService;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateServicePayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.ResponsePayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.responses.AttendanceResponsePayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.EventPayload;
+import org.springframework.web.bind.annotation.GetMapping;
+
 
 @RestController 
 @RequestMapping("/api/services")
 public class ServiceController {
     private ServiceEventService serviceService;
+    private AttendanceService attendanceService;
 
-    public ServiceController (ServiceEventService serviceService) {
+    public ServiceController (ServiceEventService serviceService, AttendanceService attendanceService) {
         this.serviceService = serviceService;
+        this.attendanceService = attendanceService;
+    }
+
+    @GetMapping("/{id}/my-response")
+    public AttendanceResponsePayload getMyResponse(@PathVariable UUID id, @AuthenticationPrincipal User user) {
+        return attendanceService.getMyResponse(id,user);
+    }
+
+    @GetMapping("/{id}/responses")
+    public List<AttendanceResponsePayload> getAllResponses(@PathVariable UUID id) {
+        return attendanceService.getAllResponses(id);
     }
     
     @PostMapping 
@@ -37,5 +55,10 @@ public class ServiceController {
     @PreAuthorize("hasRole('DIRECTOR')")
     public EventPayload updateConcert(@PathVariable UUID id, @RequestBody CreateServicePayload payload) {
         return serviceService.update(id,payload);
+    }
+
+    @PutMapping("/{id}/my-response")
+    public AttendanceResponsePayload submitResponse(@PathVariable UUID id, @RequestBody ResponsePayload payload, @AuthenticationPrincipal User user) {
+       return attendanceService.submitResponse(id,payload,user);
     }
 }
