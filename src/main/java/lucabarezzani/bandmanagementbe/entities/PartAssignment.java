@@ -41,7 +41,6 @@ public class PartAssignment {
     private ConcertPiece concertPiece;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn (name ="part_id")
     private Part part;
 
@@ -60,6 +59,7 @@ public class PartAssignment {
     public PartAssignment() {}
 
     public PartAssignment(User user, ConcertPiece concertPiece, Part part, Boolean auto) {
+        this.id = new PartAssignmentId(user.getId(), concertPiece.getId());
         this.user = user;
         this.concertPiece = concertPiece;
         this.part = part;

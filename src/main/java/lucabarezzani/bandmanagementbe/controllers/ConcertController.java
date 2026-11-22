@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 
 @RestController 
-@RequestMapping("/api/concerts")
+@RequestMapping("/api/concerts/{id}")
 public class ConcertController {
     
     private ConcertService concertService;
@@ -35,13 +35,12 @@ public class ConcertController {
         this.concertService = concertService;
     }
 
-    @GetMapping("/{id}/setlist")
-    public SetlistPayload getSetlist(@RequestParam UUID concertId) {
-        return concertService.getSetlist(concertId);
+    @GetMapping("/setlist")
+    public SetlistPayload getSetlist(@RequestParam UUID id) {
+        return concertService.getSetlist(id);
     }
 
     // TODO api PUBBLICA per esportare la scaletta del concerto in PDF
-    
     
     @PostMapping 
     @PreAuthorize("hasRole('DIRECTOR')")
@@ -50,19 +49,19 @@ public class ConcertController {
         return concertService.save(payload, currentUser);
     }
 
-    @PutMapping("/{id}")
+    @PutMapping
     @PreAuthorize("hasRole('DIRECTOR')")
     public EventPayload updateConcert(@PathVariable UUID id, @RequestBody @Valid CreateConcertPayload payload) {
         return concertService.update(id,payload);
     }
 
-    @PutMapping("/{id}/setlist")
+    @PutMapping("/setlist")
     @PreAuthorize("hasRole('DIRECTOR')")
     public SetlistPayload updateSetlist(@PathVariable UUID id, @RequestBody @Valid UpdateSetlistPayload payload) {
         return concertService.updateSetlist(id, payload);
     }
 
-    @PatchMapping("/{id}/siae-status")
+    @PatchMapping("/siae-status")
     @PreAuthorize("hasRole('DIRECTOR')")
     public EventPayload updateSiaeStatus(@PathVariable UUID id, @RequestBody @Valid UpdateSiaeStatusPayload payload) {
         return concertService.updateSiaeStatus(id, payload);

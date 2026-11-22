@@ -47,4 +47,6 @@ public interface UserRepository extends JpaRepository<User,UUID> {
     public Optional<Integer> findMaxSectionOrder(@Param("instrumentId") UUID instrumentId);
 
     public List<User> findByInstrumentIdAndActiveTrueOrderBySectionOrderAsc(UUID instrumentId);
+
+    public List<User> findByActiveTrueAndInstrumentIsNotNullOrderBySectionOrderAsc();
 }

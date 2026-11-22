@@ -13,4 +13,6 @@ public interface PartRepository extends JpaRepository<Part,UUID>{
 
     List<Part> findByPieceId(UUID pieceId);
 
+    List<Part> findByPieceIdInOrderByVoiceAsc(List<UUID> pieceIds);
+
 }
