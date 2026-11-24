@@ -1,10 +1,7 @@
 package lucabarezzani.bandmanagementbe.services;
 
 import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.List;
-import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
@@ -13,6 +10,7 @@ import lucabarezzani.bandmanagementbe.repositories.EventRepository;
 import lucabarezzani.bandmanagementbe.repositories.ServiceEventRepository;
 import lucabarezzani.bandmanagementbe.repositories.UserRepository;
 import lucabarezzani.bandmanagementbe.utils.AttendanceStatsFilter;
+import lucabarezzani.bandmanagementbe.utils.Constants;
 import lucabarezzani.bandmanagementbe.utils.enums.ResponseEnum;
 import lucabarezzani.bandmanagementbe.utils.enums.ServiceStatusEnum;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.AttendanceStatsPayload;
@@ -21,10 +19,6 @@ import lucabarezzani.bandmanagementbe.utils.payloads.responses.StatsOverviewPayl
 
 @Service 
 public class StatService {
-
-    private static final ZoneId BAND_ZONE = ZoneId.of("Europe/Rome");
-    private static final LocalDate MIN_DATE = LocalDate.of(2000, 1, 1);
-    private static final LocalDate MAX_DATE = LocalDate.of(2100, 1, 1);
 
     private UserRepository userRepository;
     private EventRepository eventRepository;
@@ -55,8 +49,8 @@ public class StatService {
 
     public AttendanceStatsPayload getAttendanceStats(AttendanceStatsFilter asf) {
         Instant now = Instant.now();
-        Instant from = asf.from() != null ? asf.from().atStartOfDay(BAND_ZONE).toInstant() : MIN_DATE.atStartOfDay(BAND_ZONE).toInstant();
-        Instant to = asf.to() != null ? asf.to().atStartOfDay(BAND_ZONE).toInstant() : MAX_DATE.atStartOfDay(BAND_ZONE).toInstant();
+        Instant from = asf.from() != null ? asf.from().atStartOfDay(Constants.BAND_ZONE).toInstant() : Constants.MIN_DATE.atStartOfDay(Constants.BAND_ZONE).toInstant();
+        Instant to = asf.to() != null ? asf.to().atStartOfDay(Constants.BAND_ZONE).toInstant() : Constants.MAX_DATE.atStartOfDay(Constants.BAND_ZONE).toInstant();
 
         long closedServices = serviceRepository.countByResponseDeadlineBeforeAndStartsAtGreaterThanEqualAndStartsAtLessThan(now, from, to);
 

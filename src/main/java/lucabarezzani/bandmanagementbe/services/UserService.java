@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -24,6 +23,7 @@ import jakarta.transaction.Transactional;
 import lucabarezzani.bandmanagementbe.entities.Instrument;
 import lucabarezzani.bandmanagementbe.entities.User;
 import lucabarezzani.bandmanagementbe.repositories.UserRepository;
+import lucabarezzani.bandmanagementbe.utils.Constants;
 import lucabarezzani.bandmanagementbe.utils.UserFilters;
 import lucabarezzani.bandmanagementbe.utils.enums.ApplicationRoleEnum;
 import lucabarezzani.bandmanagementbe.utils.exceptions.BadRequestException;
@@ -46,8 +46,6 @@ public class UserService {
 
     @Resource 
     private Cloudinary cloudinary;
-
-    private static final Set<String> ALLOWED_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
 
     public UserService(UserRepository userRepository, InstrumentService instrumentService, PasswordEncoder bcrypt) {
         this.userRepository = userRepository;
@@ -307,7 +305,7 @@ public class UserService {
         String oldPublicId = found.getAvatarPublicId();
 
         try{
-            if (ALLOWED_TYPES.contains(file.getContentType())) {
+            if (Constants.ALLOWED_IMG_TYPES.contains(file.getContentType())) {
                 Map uploaded = cloudinary.uploader().upload(file.getBytes(), ObjectUtils.asMap("folder", "band-management/avatars"));
 
                 found.setAvatarPublicId((String) uploaded.get("public_id"));

@@ -1,8 +1,6 @@
 package lucabarezzani.bandmanagementbe.services;
 
 import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 
@@ -17,6 +15,7 @@ import lucabarezzani.bandmanagementbe.entities.Event;
 import lucabarezzani.bandmanagementbe.entities.Rehearsal;
 import lucabarezzani.bandmanagementbe.entities.ServiceEvent;
 import lucabarezzani.bandmanagementbe.repositories.EventRepository;
+import lucabarezzani.bandmanagementbe.utils.Constants;
 import lucabarezzani.bandmanagementbe.utils.EventFilters;
 import lucabarezzani.bandmanagementbe.utils.enums.EventEnum;
 import lucabarezzani.bandmanagementbe.utils.exceptions.NotFoundException;
@@ -26,10 +25,6 @@ import lucabarezzani.bandmanagementbe.utils.payloads.responses.EventPayload;
 @Service 
 public class EventService {
     private EventRepository eventRepository;
-    
-    private static final ZoneId BAND_ZONE = ZoneId.of("Europe/Rome");
-    private static final LocalDate MIN_DATE = LocalDate.of(2000, 1, 1);
-    private static final LocalDate MAX_DATE = LocalDate.of(2100, 1, 1);
 
     public EventService(EventRepository eventRepository) {
         this.eventRepository = eventRepository;
@@ -102,8 +97,8 @@ public class EventService {
             ? List.of(Rehearsal.class, Concert.class, ServiceEvent.class)
             : List.of(toEntityClass(ef.type()));
 
-        Instant from = ef.from() != null ? ef.from().atStartOfDay(BAND_ZONE).toInstant() : MIN_DATE.atStartOfDay(BAND_ZONE).toInstant();
-        Instant to = ef.to() != null ? ef.to().atStartOfDay(BAND_ZONE).toInstant() : MAX_DATE.atStartOfDay(BAND_ZONE).toInstant();
+        Instant from = ef.from() != null ? ef.from().atStartOfDay(Constants.BAND_ZONE).toInstant() : Constants.MIN_DATE.atStartOfDay(Constants.BAND_ZONE).toInstant();
+        Instant to = ef.to() != null ? ef.to().atStartOfDay(Constants.BAND_ZONE).toInstant() : Constants.MAX_DATE.atStartOfDay(Constants.BAND_ZONE).toInstant();
 
         return eventRepository.search(types, from, to, pageable).map(this::getEventPayload);
     }

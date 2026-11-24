@@ -2,7 +2,6 @@ package lucabarezzani.bandmanagementbe.services;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 
@@ -18,16 +17,13 @@ import lucabarezzani.bandmanagementbe.utils.exceptions.BadRequestException;
 import lucabarezzani.bandmanagementbe.utils.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.ResponsePayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.AttendanceResponsePayload;
+import lucabarezzani.bandmanagementbe.utils.Constants;
 
 @Service 
 public class AttendanceService {
 
     private ServiceEventRepository seRepository;
     private AttendanceRepository attendanceRepository;
-
-    private static final ZoneId BAND_ZONE = ZoneId.of("Europe/Rome");
-    private static final LocalDate MIN_DATE = LocalDate.of(2000, 1, 1);
-    private static final LocalDate MAX_DATE = LocalDate.of(2100, 1, 1);
 
     public AttendanceService(ServiceEventRepository seRepository, AttendanceRepository attendanceRepository) {
         this.seRepository = seRepository;
@@ -84,8 +80,8 @@ public class AttendanceService {
     }
 
     public List<AttendanceResponsePayload> getMyResponses(User user, LocalDate from, LocalDate to) {
-        Instant fromI = from != null ? from.atStartOfDay(BAND_ZONE).toInstant() : MIN_DATE.atStartOfDay(BAND_ZONE).toInstant();
-        Instant toI = to != null ? to.atStartOfDay(BAND_ZONE).toInstant() : MAX_DATE.atStartOfDay(BAND_ZONE).toInstant();
+        Instant fromI = from != null ? from.atStartOfDay(Constants.BAND_ZONE).toInstant() : Constants.MIN_DATE.atStartOfDay(Constants.BAND_ZONE).toInstant();
+        Instant toI = to != null ? to.atStartOfDay(Constants.BAND_ZONE).toInstant() : Constants.MAX_DATE.atStartOfDay(Constants.BAND_ZONE).toInstant();
         
         return attendanceRepository.findByUserIdAndEventStartsAtGreaterThanEqualAndEventStartsAtLessThanOrderByEventStartsAtDesc(user.getId(), fromI, toI)
                 .stream().map(this::getAttendanceResponsePayload).toList();
