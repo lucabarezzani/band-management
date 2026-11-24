@@ -48,10 +48,9 @@ public class EventController {
     // TODO get del PDF dei servizi confermati
     // TODO get del meteo per i servizi all'aperto
 
+    // TODO mandare una mail
     @PostMapping("/{id}/reminders")
-    public String postMethodName(@PathVariable UUID id, @RequestParam TargetEnum target) {
-        //TODO: process POST request
-        
+    public String sendReminder(@PathVariable UUID id, @RequestParam TargetEnum target) {
         return entity;
     }
     

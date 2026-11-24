@@ -66,6 +66,13 @@ public class ServiceController {
         return serviceService.save(payload, currentUser);
     }
 
+    @PostMapping("/{id}/quorum-check")
+    @PreAuthorize("hasRole('DIRECTOR')")
+    public EventPayload quorumCheck(@PathVariable UUID id) {
+        return serviceService.quorumCheck(id);
+    }
+    
+
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('DIRECTOR')")
     public EventPayload updateConcert(@PathVariable UUID id, @RequestBody CreateServicePayload payload) {

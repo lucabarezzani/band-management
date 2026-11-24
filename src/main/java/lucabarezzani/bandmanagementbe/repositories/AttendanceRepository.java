@@ -45,4 +45,6 @@ public interface AttendanceRepository extends JpaRepository<Attendance,Attendanc
         @Param("to") Instant to,
         @Param("instrumentId") UUID instrumentId
     );
+
+    long countByEventIdAndResponse(UUID eventId, ResponseEnum response);
 }
