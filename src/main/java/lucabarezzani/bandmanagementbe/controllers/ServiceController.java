@@ -21,6 +21,9 @@ import lucabarezzani.bandmanagementbe.utils.payloads.requests.ResponsePayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.AttendanceResponsePayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.EventPayload;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+
 
 
 @RestController 
@@ -42,6 +45,18 @@ public class ServiceController {
     @GetMapping("/{id}/responses")
     public List<AttendanceResponsePayload> getAllResponses(@PathVariable UUID id) {
         return attendanceService.getAllResponses(id);
+    }
+
+    @GetMapping("/at-risk")
+    @PreAuthorize("hasRole('DIRECTOR')")
+    public List<EventPayload> getServicesAtRisk() {
+        return serviceService.getAtRisk();
+    }
+    
+    @GetMapping("/{id}/quorum-check")
+    @PreAuthorize("hasRole('DIRECTOR')")
+    public String getMethodName(@RequestParam String param) {
+        return new String();
     }
     
     @PostMapping 

@@ -2,6 +2,7 @@ package lucabarezzani.bandmanagementbe.repositories;
 
 import java.time.Instant;
 import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
@@ -24,5 +25,7 @@ public interface EventRepository extends JpaRepository<Event,UUID> {
                   @Param("to") Instant to,
                   Pageable pageable
     );
+
+    public List<Event> findTop5ByStartsAtGreaterThanEqualOrderByStartsAtAsc(Instant from);
 
 }

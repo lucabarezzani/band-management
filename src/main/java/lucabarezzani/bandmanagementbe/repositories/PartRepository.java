@@ -9,10 +9,10 @@ import lucabarezzani.bandmanagementbe.entities.Part;
 
 public interface PartRepository extends JpaRepository<Part,UUID>{
 
-    boolean existsByPieceIdAndInstrumentIdAndVoice(UUID pieceId, UUID instrumentId, int voice);
+    public boolean existsByPieceIdAndInstrumentIdAndVoice(UUID pieceId, UUID instrumentId, int voice);
 
-    List<Part> findByPieceId(UUID pieceId);
+    public List<Part> findByPieceId(UUID pieceId);
 
-    List<Part> findByPieceIdInOrderByVoiceAsc(List<UUID> pieceIds);
+    public List<Part> findByPieceIdInOrderByVoiceAsc(List<UUID> pieceIds);
 
 }

@@ -40,8 +40,6 @@ public class PartController {
         return partService.getParts(id);
     }
 
-    // TODO manca la get per prendere le "mie" parti!
-
     @PostMapping(path = "/pieces/{id}/parts", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('DIRECTOR')")
     public PartPayload uploadPart(

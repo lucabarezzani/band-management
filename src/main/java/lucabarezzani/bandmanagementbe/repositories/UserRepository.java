@@ -1,5 +1,6 @@
 package lucabarezzani.bandmanagementbe.repositories;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -12,6 +13,8 @@ import org.springframework.data.repository.query.Param;
 
 import lucabarezzani.bandmanagementbe.entities.User;
 import lucabarezzani.bandmanagementbe.utils.enums.ApplicationRoleEnum;
+import lucabarezzani.bandmanagementbe.utils.enums.ResponseEnum;
+import lucabarezzani.bandmanagementbe.utils.payloads.responses.AttendanceStatsPayload;
 
 public interface UserRepository extends JpaRepository<User,UUID> {
 
@@ -33,10 +36,11 @@ public interface UserRepository extends JpaRepository<User,UUID> {
                OR LOWER(u.email) LIKE :pattern ESCAPE '\\')
         """)
     public Page<User> search(@Param("role") ApplicationRoleEnum role,
-                  @Param("instrumentId") UUID instrumentId,
-                  @Param("active") Boolean active,
-                  @Param("pattern") String pattern,
-                  Pageable pageable);
+            @Param("instrumentId") UUID instrumentId,
+            @Param("active") Boolean active,
+            @Param("pattern") String pattern,
+            Pageable pageable
+    );
 
     @Query("""
         SELECT MAX(u.sectionOrder)
@@ -49,4 +53,6 @@ public interface UserRepository extends JpaRepository<User,UUID> {
     public List<User> findByInstrumentIdAndActiveTrueOrderBySectionOrderAsc(UUID instrumentId);
 
     public List<User> findByActiveTrueAndInstrumentIsNotNullOrderBySectionOrderAsc();
+
+    public long countByActiveTrue();
 }

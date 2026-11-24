@@ -1,6 +1,7 @@
 package lucabarezzani.bandmanagementbe.controllers;
 
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -18,6 +19,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
 
 
 @RestController 
@@ -43,6 +47,14 @@ public class EventController {
 
     // TODO get del PDF dei servizi confermati
     // TODO get del meteo per i servizi all'aperto
+
+    @PostMapping("/{id}/reminders")
+    public String postMethodName(@PathVariable UUID id, @RequestParam TargetEnum target) {
+        //TODO: process POST request
+        
+        return entity;
+    }
+    
 
     @DeleteMapping("/{id}")
     @PreAuthorize ("hasRole('DIRECTOR')")

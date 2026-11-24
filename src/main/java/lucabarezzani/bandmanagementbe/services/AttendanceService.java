@@ -9,7 +9,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 import lucabarezzani.bandmanagementbe.entities.Attendance;
-import lucabarezzani.bandmanagementbe.entities.Event;
 import lucabarezzani.bandmanagementbe.entities.ServiceEvent;
 import lucabarezzani.bandmanagementbe.entities.User;
 import lucabarezzani.bandmanagementbe.repositories.AttendanceRepository;

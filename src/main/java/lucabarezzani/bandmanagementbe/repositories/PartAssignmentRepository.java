@@ -22,7 +22,7 @@ public interface PartAssignmentRepository extends JpaRepository<PartAssignment,P
         WHERE cp.concert.id = :concertId
         ORDER BY cp.position, i.section, i.name, p.voice, u.lastName
         """)
-    List<PartAssignment> findGridByConcertId(@Param("concertId") UUID concertId);
+    public List<PartAssignment> findGridByConcertId(@Param("concertId") UUID concertId);
 
     @Query("""
         SELECT pa FROM PartAssignment pa
@@ -34,7 +34,7 @@ public interface PartAssignmentRepository extends JpaRepository<PartAssignment,P
         WHERE cp.concert.id = :concertId AND pc.id = :pieceId
         ORDER BY i.section, i.name, p.voice, u.lastName
         """)
-    List<PartAssignment> findGridByConcertIdAndPieceId(@Param("concertId") UUID concertId, @Param("pieceId") UUID pieceId);
+    public List<PartAssignment> findGridByConcertIdAndPieceId(@Param("concertId") UUID concertId, @Param("pieceId") UUID pieceId);
 
     @Query("""
         SELECT pa FROM PartAssignment pa
@@ -46,11 +46,11 @@ public interface PartAssignmentRepository extends JpaRepository<PartAssignment,P
         WHERE cp.concert.id = :concertId AND u.id = :userId
         ORDER BY cp.position
         """)
-    List<PartAssignment> findMyParts(@Param("concertId") UUID concertId, @Param("userId") UUID userId);
+    public List<PartAssignment> findMyParts(@Param("concertId") UUID concertId, @Param("userId") UUID userId);
 
-    List<PartAssignment> findByConcertPieceConcertId(UUID concertId);
+    public List<PartAssignment> findByConcertPieceConcertId(UUID concertId);
 
-    List<PartAssignment> findByConcertPieceConcertIdAndAutoTrue(UUID concertId);
+    public List<PartAssignment> findByConcertPieceConcertIdAndAutoTrue(UUID concertId);
 
-    List<PartAssignment> findByConcertPieceConcertIdAndConcertPiecePieceId(UUID concertId, UUID pieceId);
+    public List<PartAssignment> findByConcertPieceConcertIdAndConcertPiecePieceId(UUID concertId, UUID pieceId);
 }

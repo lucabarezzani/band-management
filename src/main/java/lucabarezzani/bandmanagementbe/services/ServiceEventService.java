@@ -1,5 +1,8 @@
 package lucabarezzani.bandmanagementbe.services;
 
+import java.time.Instant;
+import java.time.ZoneId;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -8,6 +11,7 @@ import jakarta.transaction.Transactional;
 import lucabarezzani.bandmanagementbe.entities.ServiceEvent;
 import lucabarezzani.bandmanagementbe.entities.User;
 import lucabarezzani.bandmanagementbe.repositories.ServiceEventRepository;
+import lucabarezzani.bandmanagementbe.utils.enums.ResponseEnum;
 import lucabarezzani.bandmanagementbe.utils.enums.ServiceStatusEnum;
 import lucabarezzani.bandmanagementbe.utils.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateServicePayload;
@@ -15,6 +19,9 @@ import lucabarezzani.bandmanagementbe.utils.payloads.responses.EventPayload;
 
 @Service 
 public class ServiceEventService {
+
+    private static final ZoneId BAND_ZONE = ZoneId.of("Europe/Rome");
+
     private ServiceEventRepository serviceRepository;
     private EventService eventService;
 
@@ -54,5 +61,14 @@ public class ServiceEventService {
 
         ServiceEvent updated = serviceRepository.saveAndFlush(found);
         return eventService.getEventPayload(updated);
+    }
+
+    public List<EventPayload> getAtRisk() {
+        Instant inOneMonth = Instant.now().atZone(BAND_ZONE).plusMonths(1).toInstant();
+
+        return serviceRepository.findPendingBelowQuorum(ServiceStatusEnum.IN_ATTESA, ResponseEnum.SI, Instant.now(), inOneMonth)
+            .stream()
+            .map(eventService::getEventPayload)
+            .toList();
     }
 }
