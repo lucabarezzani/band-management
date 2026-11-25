@@ -26,7 +26,6 @@ import lucabarezzani.bandmanagementbe.utils.payloads.responses.SetlistPayload;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 
 @RestController 
@@ -40,7 +39,7 @@ public class ConcertController {
     }
 
     @GetMapping("/{id}/setlist")
-    public SetlistPayload getSetlist(@RequestParam UUID id) {
+    public SetlistPayload getSetlist(@PathVariable UUID id) {
         return concertService.getSetlist(id);
     }
 

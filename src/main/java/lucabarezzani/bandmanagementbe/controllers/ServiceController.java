@@ -54,12 +54,6 @@ public class ServiceController {
         return serviceService.getAtRisk();
     }
     
-    @GetMapping("/{id}/quorum-check")
-    @PreAuthorize("hasRole('DIRECTOR')")
-    public String getMethodName(@RequestParam String param) {
-        return new String();
-    }
-    
     @PostMapping 
     @PreAuthorize("hasRole('DIRECTOR')")
     public EventPayload create(@RequestBody @Valid CreateServicePayload payload,
