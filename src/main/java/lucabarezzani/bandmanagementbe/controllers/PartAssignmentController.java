@@ -63,6 +63,7 @@ public class PartAssignmentController {
     }
 
     @PutMapping("/pieces/{pieceId}/assignments")
+    @PreAuthorize("hasRole('DIRECTOR')")
     public List<AssignmentPayload> putMethodName(@PathVariable UUID id, @PathVariable UUID pieceId, @RequestBody @Valid UpdatePieceAssignmentsPayload payload) {
         return paService.updatePieceAssignments(id, pieceId, payload);
     }

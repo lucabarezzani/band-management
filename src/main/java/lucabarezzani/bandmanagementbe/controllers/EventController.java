@@ -49,6 +49,7 @@ public class EventController {
     }
 
     @GetMapping("/confirmed/pdf")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<byte[]> getConfirmedEventPdf(@RequestParam LocalDate from, @RequestParam LocalDate to) {
         byte[] pdf = eventService.getConfirmedEventPdf(from, to);
         return ResponseEntity.ok()

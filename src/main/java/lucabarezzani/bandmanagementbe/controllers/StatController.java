@@ -9,6 +9,7 @@ import lucabarezzani.bandmanagementbe.utils.AttendanceStatsFilter;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.AttendanceStatsPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.StatsOverviewPayload;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 
 
@@ -23,11 +24,13 @@ public class StatController {
     }
 
     @GetMapping("/overview")
+    @PreAuthorize("hasRole('ADMIN')")
     public StatsOverviewPayload getOverview() {
         return statService.getOverview();
     }
 
     @GetMapping("/attendance")
+    @PreAuthorize("hasRole('DIRECTOR')")
     public AttendanceStatsPayload getAttendanceStats(@Valid AttendanceStatsFilter asf) {
         return statService.getAttendanceStats(asf);
     }

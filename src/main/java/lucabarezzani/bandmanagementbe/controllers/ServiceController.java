@@ -43,6 +43,7 @@ public class ServiceController {
     }
 
     @GetMapping("/{id}/responses")
+    @PreAuthorize("hasRole('DIRECTOR')")
     public List<AttendanceResponsePayload> getAllResponses(@PathVariable UUID id) {
         return attendanceService.getAllResponses(id);
     }
