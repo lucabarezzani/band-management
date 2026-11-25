@@ -74,7 +74,7 @@ public class ServiceEventService {
             .toList();
     }
 
-    // TODO invio email
+    
     @Transactional
     public EventPayload quorumCheck(UUID serviceId) {
         ServiceEvent found = serviceRepository.findById(serviceId).orElseThrow(() -> new NotFoundException("concert with id " + serviceId +  " is not found"));
