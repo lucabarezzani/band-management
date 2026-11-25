@@ -10,6 +10,7 @@ import lucabarezzani.bandmanagementbe.services.UserService;
 import lucabarezzani.bandmanagementbe.utils.UserFilters;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateUserPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateMyPasswordPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateMyProfilePayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdatePasswordAdminPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserInstrumentPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserPayload;
@@ -96,9 +97,9 @@ public class UserController {
     }
 
     @PutMapping("/me")
-    public UserPayload updateMeFull(@AuthenticationPrincipal User currentUser, 
-                                        @RequestBody @Valid UpdateUserPayload user) {
-        return userService.updateUserFull(currentUser.getId(), user);
+    public UserPayload updateMyProfile(@AuthenticationPrincipal User currentUser, 
+                                        @RequestBody @Valid UpdateMyProfilePayload user) {
+        return userService.updateMyProfile(currentUser.getId(), user);
     }
 
     @PutMapping(path = "/me/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

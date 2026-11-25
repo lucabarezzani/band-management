@@ -31,6 +31,7 @@ import lucabarezzani.bandmanagementbe.utils.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateUserPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.ReorderInstrumentMembersPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateMyPasswordPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateMyProfilePayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdatePasswordAdminPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserInstrumentPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateUserPayload;
@@ -159,6 +160,20 @@ public class UserService {
             // la sezione vecchia deve essere ricompattata
             compactSection(oldInstrument.getId());
         }
+
+        User saved = userRepository.saveAndFlush(toUpdate);
+        return getUserPayload(saved);
+    }
+
+    @Transactional 
+    public UserPayload updateMyProfile(UUID id, UpdateMyProfilePayload payload) {
+        User toUpdate = userRepository.findById(id)
+            .orElseThrow(() -> new NotFoundException("user not found: " + id));
+
+        toUpdate.setEmail(payload.email());
+        toUpdate.setFirstName(payload.firstName());
+        toUpdate.setLastName(payload.lastName());
+        toUpdate.setPhone(payload.phone());
 
         User saved = userRepository.saveAndFlush(toUpdate);
         return getUserPayload(saved);

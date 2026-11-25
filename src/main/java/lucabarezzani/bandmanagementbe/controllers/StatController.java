@@ -9,8 +9,6 @@ import lucabarezzani.bandmanagementbe.utils.AttendanceStatsFilter;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.AttendanceStatsPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.StatsOverviewPayload;
 
-import java.util.List;
-
 import org.springframework.web.bind.annotation.GetMapping;
 
 
