@@ -16,6 +16,7 @@ import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -50,7 +51,9 @@ public class EventController {
 
     @GetMapping("/confirmed/pdf")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<byte[]> getConfirmedEventPdf(@RequestParam LocalDate from, @RequestParam LocalDate to) {
+    public ResponseEntity<byte[]> getConfirmedEventPdf(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         byte[] pdf = eventService.getConfirmedEventPdf(from, to);
         return ResponseEntity.ok()
             .contentType(MediaType.APPLICATION_PDF)

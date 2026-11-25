@@ -142,7 +142,7 @@ public class UserController {
     }
 
     @DeleteMapping("/me/avatar")
-    public UserPayload deleteMyAvatar(@AuthenticationPrincipal User currentUser, @PathVariable UUID id) {
+    public UserPayload deleteMyAvatar(@AuthenticationPrincipal User currentUser) {
         return userService.deleteAvatar(currentUser.getId());
     }
 }
