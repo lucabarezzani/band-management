@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import lucabarezzani.bandmanagementbe.services.EventService;
 import lucabarezzani.bandmanagementbe.utils.EventFilters;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.EventPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.responses.WeatherPayload;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -49,7 +50,7 @@ public class EventController {
     public EventPayload getEvent(@PathVariable  UUID id) {
         return eventService.getById(id);
     }
-    
+
     @GetMapping("/confirmed/pdf")
     public ResponseEntity<byte[]> getConfirmedEventPdf(@RequestParam LocalDate from, @RequestParam LocalDate to) {
         byte[] pdf = eventService.getConfirmedEventPdf(from, to);
@@ -60,7 +61,11 @@ public class EventController {
     }
     
     // TODO get del meteo per i servizi all'aperto
-
+    @GetMapping("/{id}/weather")
+    public WeatherPayload getWeatherInfo(@PathVariable UUID id) {
+        return eventService.getWeatherInfo(id);
+    }
+    
     // TODO mandare una mail
     @PostMapping("/{id}/reminders")
     public String sendReminder(@PathVariable UUID id, @RequestParam TargetEnum target) {

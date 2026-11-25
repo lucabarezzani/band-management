@@ -26,6 +26,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import lucabarezzani.bandmanagementbe.utils.exceptions.AlreadyExistsException;
 import lucabarezzani.bandmanagementbe.utils.exceptions.BadRequestException;
 import lucabarezzani.bandmanagementbe.utils.exceptions.DeleteException;
+import lucabarezzani.bandmanagementbe.utils.exceptions.ExternalServiceException;
 import lucabarezzani.bandmanagementbe.utils.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.exceptions.UnauthorizedException;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.ErrorResponsePayload;
@@ -214,6 +215,19 @@ public class GlobalExceptionHandler {
         ErrorResponsePayload body = new ErrorResponsePayload(message, Instant.now());
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(body);
+    }
+
+    // 502 - RuntimeException
+    @ExceptionHandler(value = ExternalServiceException.class, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.BAD_GATEWAY)
+    public ResponseEntity<ErrorResponsePayload> handleExternalServiceException(ExternalServiceException ex) {
+        System.out.println(ex);
+        String message = ex.getMessage();
+        ErrorResponsePayload body = new ErrorResponsePayload(message, Instant.now());
+
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
             .contentType(MediaType.APPLICATION_JSON)
             .body(body);
     }

@@ -39,6 +39,8 @@ import lucabarezzani.bandmanagementbe.utils.enums.ServiceStatusEnum;
 import lucabarezzani.bandmanagementbe.utils.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateEventPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.EventPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.responses.OpenMeteoResponse;
+import lucabarezzani.bandmanagementbe.utils.payloads.responses.WeatherPayload;
 
 @Service 
 public class EventService {
@@ -46,12 +48,14 @@ public class EventService {
     private ConcertRepository concertRepository;
     private ServiceEventRepository serviceRepository;
     private AttendanceRepository attendanceRepository;
+    private WeatherService weatherService;
 
-    public EventService(EventRepository eventRepository, ConcertRepository concertRepository, ServiceEventRepository serviceRepository, AttendanceRepository attendanceRepository) {
+    public EventService(EventRepository eventRepository, ConcertRepository concertRepository, ServiceEventRepository serviceRepository, AttendanceRepository attendanceRepository, WeatherService weatherService) {
         this.eventRepository = eventRepository;
         this.concertRepository = concertRepository;
         this.serviceRepository = serviceRepository;
         this.attendanceRepository = attendanceRepository;
+        this.weatherService = weatherService;
     }
 
     private Class<? extends Event> toEntityClass(EventEnum ee) {
@@ -78,6 +82,32 @@ public class EventService {
             return yes + " / " + s.getQuorum();
         }
         return "—";
+    }
+
+    private String getWeatherDescription(Integer weatherCode) {
+        return switch (weatherCode) {
+            case 0 -> "sunny";
+            case Integer n when (n >= 1 && n <= 3) -> "windy";
+            case 45, 48 -> "foggy";
+            case Integer n when (n >= 51 && n <= 67) -> "rainy";
+            case Integer n when (n >= 71 && n <= 77) -> "snowy";
+            case Integer n when (n >= 80 && n <= 82) -> "rainy";
+            case Integer n when (n >= 95) -> "thunderstorm";
+            default -> "Condizione sconosciuta";
+        };
+    }
+
+    private Boolean getRainWarning(Integer weatherCode) {
+        return switch (weatherCode) {
+            case 0 -> false;   // Sereno
+            case Integer n when (n >= 1 && n <= 3) -> false;  // Nuvoloso
+            case 45, 48 -> true;  // Nebbia (potrebbe piovere)
+            case Integer n when (n >= 51 && n <= 67) -> true;  // Pioggia
+            case Integer n when (n >= 71 && n <= 77) -> true;  // Neve
+            case Integer n when (n >= 80 && n <= 82) -> true;  // Rovesci
+            case Integer n when (n >= 95) -> true;  // Temporale
+            default -> false;   // Condizione sconosciuta
+        };
     }
 
     private EventPayload buildPayload(Event e, EventEnum type,
@@ -204,6 +234,33 @@ public class EventService {
         document.close();
 
         return out.toByteArray();
+    }
+
+    public WeatherPayload getWeatherInfo(UUID eventId) {
+        Event found = eventRepository.findById(eventId).orElseThrow(() -> new NotFoundException("event with id " + eventId + " is not found"));
+        if (found.getOutdoor() && found.getLatitude() != null && found.getLongitude() != null) {
+            OpenMeteoResponse.Hourly response = weatherService.getHourlyForecast(found.getLatitude(), found.getLongitude(), found.getStartsAt());
+
+            return new WeatherPayload(
+                true,
+                null,
+                response.temperature().getFirst(),
+                response.precipitationProbability().getFirst(),
+                response.windSpeed().getFirst(),
+                getWeatherDescription(response.weatherCode().getFirst()),
+                getRainWarning(response.weatherCode().getFirst())
+            );
+        }
+
+        return new WeatherPayload(
+            false,
+            "data is not found or event is indoor",
+            null,
+            null,
+            null,
+            null,
+            null
+        );
     }
 
 }
