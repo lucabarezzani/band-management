@@ -21,9 +21,6 @@ import lucabarezzani.bandmanagementbe.utils.payloads.requests.ResponsePayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.AttendanceResponsePayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.EventPayload;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-
-
 
 
 @RestController 
@@ -70,7 +67,7 @@ public class ServiceController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('DIRECTOR')")
-    public EventPayload updateConcert(@PathVariable UUID id, @RequestBody CreateServicePayload payload) {
+    public EventPayload updateService(@PathVariable UUID id, @RequestBody CreateServicePayload payload) {
         return serviceService.update(id,payload);
     }
 
