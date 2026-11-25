@@ -30,7 +30,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 
 @RestController 
-@RequestMapping("/api/concerts/{id}")
+@RequestMapping("/api/concerts/")
 public class ConcertController {
     
     private ConcertService concertService;
@@ -39,12 +39,12 @@ public class ConcertController {
         this.concertService = concertService;
     }
 
-    @GetMapping("/setlist")
+    @GetMapping("/{id}/setlist")
     public SetlistPayload getSetlist(@RequestParam UUID id) {
         return concertService.getSetlist(id);
     }
 
-    @GetMapping("/setlist/pdf")
+    @GetMapping("{id}/setlist/pdf")
     public ResponseEntity<byte[]> getSetlistPdf(@PathVariable UUID id) {
         byte[] pdf = concertService.generateSetlistPdf(id);
         return ResponseEntity.ok()
@@ -60,19 +60,19 @@ public class ConcertController {
         return concertService.save(payload, currentUser);
     }
 
-    @PutMapping
+    @PutMapping("/{id}")
     @PreAuthorize("hasRole('DIRECTOR')")
     public EventPayload updateConcert(@PathVariable UUID id, @RequestBody @Valid CreateConcertPayload payload) {
         return concertService.update(id,payload);
     }
 
-    @PutMapping("/setlist")
+    @PutMapping("{id}/setlist")
     @PreAuthorize("hasRole('DIRECTOR')")
     public SetlistPayload updateSetlist(@PathVariable UUID id, @RequestBody @Valid UpdateSetlistPayload payload) {
         return concertService.updateSetlist(id, payload);
     }
 
-    @PatchMapping("/siae-status")
+    @PatchMapping("{id}/siae-status")
     @PreAuthorize("hasRole('DIRECTOR')")
     public EventPayload updateSiaeStatus(@PathVariable UUID id, @RequestBody @Valid UpdateSiaeStatusPayload payload) {
         return concertService.updateSiaeStatus(id, payload);
