@@ -1,10 +1,23 @@
 package lucabarezzani.bandmanagementbe.services;
 
+import java.awt.Color;
+import java.io.ByteArrayOutputStream;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
 import org.hibernate.Hibernate;
+import org.openpdf.text.Document;
+import org.openpdf.text.Font;
+import org.openpdf.text.PageSize;
+import org.openpdf.text.Paragraph;
+import org.openpdf.text.Phrase;
+import org.openpdf.text.pdf.PdfPCell;
+import org.openpdf.text.pdf.PdfPTable;
+import org.openpdf.text.pdf.PdfWriter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -14,10 +27,15 @@ import lucabarezzani.bandmanagementbe.entities.Concert;
 import lucabarezzani.bandmanagementbe.entities.Event;
 import lucabarezzani.bandmanagementbe.entities.Rehearsal;
 import lucabarezzani.bandmanagementbe.entities.ServiceEvent;
+import lucabarezzani.bandmanagementbe.repositories.AttendanceRepository;
+import lucabarezzani.bandmanagementbe.repositories.ConcertRepository;
 import lucabarezzani.bandmanagementbe.repositories.EventRepository;
+import lucabarezzani.bandmanagementbe.repositories.ServiceEventRepository;
 import lucabarezzani.bandmanagementbe.utils.Constants;
 import lucabarezzani.bandmanagementbe.utils.EventFilters;
 import lucabarezzani.bandmanagementbe.utils.enums.EventEnum;
+import lucabarezzani.bandmanagementbe.utils.enums.ResponseEnum;
+import lucabarezzani.bandmanagementbe.utils.enums.ServiceStatusEnum;
 import lucabarezzani.bandmanagementbe.utils.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateEventPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.EventPayload;
@@ -25,9 +43,15 @@ import lucabarezzani.bandmanagementbe.utils.payloads.responses.EventPayload;
 @Service 
 public class EventService {
     private EventRepository eventRepository;
+    private ConcertRepository concertRepository;
+    private ServiceEventRepository serviceRepository;
+    private AttendanceRepository attendanceRepository;
 
-    public EventService(EventRepository eventRepository) {
+    public EventService(EventRepository eventRepository, ConcertRepository concertRepository, ServiceEventRepository serviceRepository, AttendanceRepository attendanceRepository) {
         this.eventRepository = eventRepository;
+        this.concertRepository = concertRepository;
+        this.serviceRepository = serviceRepository;
+        this.attendanceRepository = attendanceRepository;
     }
 
     private Class<? extends Event> toEntityClass(EventEnum ee) {
@@ -39,6 +63,21 @@ public class EventService {
             default:
                 return Rehearsal.class;
         }
+    }
+
+    private String periodLabel(LocalDate from, LocalDate to) {
+        if (from == null && to == null) return "From today";
+        if (from == null) return "Until " + Constants.LOCAL_DAY.format(to);
+        if (to == null) return "From " + Constants.LOCAL_DAY.format(from);
+        return "From " + Constants.LOCAL_DAY.format(from) + " to " + Constants.LOCAL_DAY.format(to);
+    }
+
+    private String participantsLabel(Event e) {
+        if (e instanceof ServiceEvent s) {
+            long yes = attendanceRepository.countByEventIdAndResponse(s.getId(), ResponseEnum.SI);
+            return yes + " / " + s.getQuorum();
+        }
+        return "—";
     }
 
     private EventPayload buildPayload(Event e, EventEnum type,
@@ -112,4 +151,59 @@ public class EventService {
         Event found = eventRepository.findById(eventId).orElseThrow(() -> new NotFoundException("event with id " + eventId + " is not found"));
         eventRepository.delete(found);
     }
+
+    public byte[] getConfirmedEventPdf(LocalDate from, LocalDate to) {
+        Instant fromInstant = from != null ? from.atStartOfDay(Constants.BAND_ZONE).toInstant() : Constants.MIN_DATE.atStartOfDay(Constants.BAND_ZONE).toInstant();
+        Instant toInstant = to != null ? to.atStartOfDay(Constants.BAND_ZONE).toInstant() : Constants.MAX_DATE.atStartOfDay(Constants.BAND_ZONE).toInstant();
+        
+        List<Concert> upcomingConcerts = concertRepository.findByStartsAtGreaterThanEqualAndStartsAtLessThanOrderByStartsAtAsc(fromInstant, toInstant);
+        List<ServiceEvent> upcomingEvents = serviceRepository.findByStatusAndStartsAtGreaterThanEqualAndStartsAtLessThanOrderByStartsAtAsc(ServiceStatusEnum.CONFERMATO, fromInstant, toInstant);
+
+        List<Event> confirmedEvents = new ArrayList<>();
+        confirmedEvents.addAll(upcomingConcerts);
+        confirmedEvents.addAll(upcomingEvents);
+        confirmedEvents.sort(Comparator.comparing(Event::getStartsAt));
+
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        Document document = new Document(PageSize.A4.rotate());
+        PdfWriter.getInstance(document, out);
+        document.open();
+
+        Font titleFont = new Font(Font.HELVETICA, 16, Font.BOLD);
+        Font headerFont = new Font(Font.HELVETICA, 10, Font.BOLD);
+        Font cellFont = new Font(Font.HELVETICA, 10);
+
+        document.add(new Paragraph("Eventi confermati", titleFont));
+        document.add(new Paragraph(periodLabel(from, to), cellFont));
+        document.add(new Paragraph(" "));
+
+        if (confirmedEvents.isEmpty()) {
+            document.add(new Paragraph("Nessun evento confermato nel periodo selezionato.", cellFont));
+        } else {
+            PdfPTable table = new PdfPTable(new float[]{2, 1.2f, 1.5f, 5, 4, 2});
+            table.setWidthPercentage(100);
+            table.setHeaderRows(1);   // ripete l'intestazione su ogni pagina
+
+            for (String header : List.of("Data", "Ora", "Tipo", "Titolo", "Luogo", "Partecipanti")) {
+                PdfPCell cell = new PdfPCell(new Phrase(header, headerFont));
+                cell.setBackgroundColor(new Color(230, 230, 230));
+                table.addCell(cell);
+            }
+
+            for (Event e : confirmedEvents) {
+                table.addCell(new Phrase(Constants.DAY.format(e.getStartsAt()), cellFont));
+                table.addCell(new Phrase(Constants.HOUR.format(e.getStartsAt()), cellFont));
+                table.addCell(new Phrase(e instanceof Concert ? "Concerto" : "Servizio", cellFont));
+                table.addCell(new Phrase(e.getTitle(), cellFont));
+                table.addCell(new Phrase(e.getLocation(), cellFont));
+                table.addCell(new Phrase(participantsLabel(e), cellFont));
+            }
+            document.add(table);
+        }
+
+        document.close();
+
+        return out.toByteArray();
+    }
+
 }

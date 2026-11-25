@@ -46,4 +46,8 @@ public interface ServiceEventRepository extends JpaRepository<ServiceEvent,UUID>
     public long countByResponseDeadlineBeforeAndStartsAtGreaterThanEqualAndStartsAtLessThan(
         Instant now, Instant from, Instant to
     );
+
+    List<ServiceEvent> findByStatusAndStartsAtGreaterThanEqualAndStartsAtLessThanOrderByStartsAtAsc(
+        ServiceStatusEnum status, Instant from, Instant to
+    );
 }

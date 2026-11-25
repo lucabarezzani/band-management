@@ -1,7 +1,6 @@
 package lucabarezzani.bandmanagementbe.services;
 
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 
@@ -12,6 +11,7 @@ import lucabarezzani.bandmanagementbe.entities.ServiceEvent;
 import lucabarezzani.bandmanagementbe.entities.User;
 import lucabarezzani.bandmanagementbe.repositories.AttendanceRepository;
 import lucabarezzani.bandmanagementbe.repositories.ServiceEventRepository;
+import lucabarezzani.bandmanagementbe.utils.Constants;
 import lucabarezzani.bandmanagementbe.utils.enums.ResponseEnum;
 import lucabarezzani.bandmanagementbe.utils.enums.ServiceStatusEnum;
 import lucabarezzani.bandmanagementbe.utils.exceptions.BadRequestException;
@@ -21,8 +21,6 @@ import lucabarezzani.bandmanagementbe.utils.payloads.responses.EventPayload;
 
 @Service 
 public class ServiceEventService {
-
-    private static final ZoneId BAND_ZONE = ZoneId.of("Europe/Rome");
 
     private ServiceEventRepository serviceRepository;
     private AttendanceRepository attendanceRepository;
@@ -68,7 +66,7 @@ public class ServiceEventService {
     }
 
     public List<EventPayload> getAtRisk() {
-        Instant inOneMonth = Instant.now().atZone(BAND_ZONE).plusMonths(1).toInstant();
+        Instant inOneMonth = Instant.now().atZone(Constants.BAND_ZONE).plusMonths(1).toInstant();
 
         return serviceRepository.findPendingBelowQuorum(ServiceStatusEnum.IN_ATTESA, ResponseEnum.SI, Instant.now(), inOneMonth)
             .stream()

@@ -10,11 +10,16 @@ import lucabarezzani.bandmanagementbe.services.EventService;
 import lucabarezzani.bandmanagementbe.utils.EventFilters;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.EventPayload;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -44,8 +49,16 @@ public class EventController {
     public EventPayload getEvent(@PathVariable  UUID id) {
         return eventService.getById(id);
     }
-
-    // TODO get del PDF dei servizi confermati
+    
+    @GetMapping("/confirmed/pdf")
+    public ResponseEntity<byte[]> getConfirmedEventPdf(@RequestParam LocalDate from, @RequestParam LocalDate to) {
+        byte[] pdf = eventService.getConfirmedEventPdf(from, to);
+        return ResponseEntity.ok()
+            .contentType(MediaType.APPLICATION_PDF)
+            .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("confirmedEvent.pdf").build().toString())
+            .body(pdf);
+    }
+    
     // TODO get del meteo per i servizi all'aperto
 
     // TODO mandare una mail

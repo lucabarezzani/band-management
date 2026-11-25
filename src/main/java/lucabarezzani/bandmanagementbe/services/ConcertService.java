@@ -1,5 +1,6 @@
 package lucabarezzani.bandmanagementbe.services;
 
+import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -8,6 +9,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import org.openpdf.text.Document;
+import org.openpdf.text.Font;
+import org.openpdf.text.PageSize;
+import org.openpdf.text.Paragraph;
+import org.openpdf.text.pdf.PdfPTable;
+import org.openpdf.text.pdf.PdfWriter;
 import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
@@ -24,6 +31,7 @@ import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateSetlistPaylo
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.UpdateSiaeStatusPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.EventPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.SetlistPayload;
+import lucabarezzani.bandmanagementbe.utils.payloads.responses.SetlistPayload.SetlistItemPayload;
 
 @Service 
 public class ConcertService {
@@ -39,6 +47,10 @@ public class ConcertService {
         this.eventService = eventService;
         this.pieceService = pieceService;
         this.pieceRepository = pieceRepository;
+    }
+
+    private String formatDuration(int seconds) {
+        return String.format("%d:%02d", seconds / 60, seconds % 60);   // es. 4:05
     }
 
     public EventPayload save(CreateConcertPayload payload, User currentUser) {
@@ -149,4 +161,38 @@ public class ConcertService {
 
         return eventService.getEventPayload(found);
     }
+
+    public byte[] generateSetlistPdf(UUID concertId) {
+        SetlistPayload setlist = getSetlist(concertId);
+
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        Document document = new Document(PageSize.A4);
+        PdfWriter.getInstance(document, out);
+        document.open();
+
+        document.add(new Paragraph(setlist.concertTitle(), new Font(Font.HELVETICA, 18, Font.BOLD)));
+        document.add(new Paragraph(" "));
+
+        // Tabella a 4 colonne, con larghezze relative
+        PdfPTable table = new PdfPTable(new float[]{1, 6, 4, 2});
+        table.setWidthPercentage(100);
+        table.addCell("#");
+        table.addCell("Title");
+        table.addCell("Composer");
+        table.addCell("Duration");
+
+        for (SetlistItemPayload item : setlist.pieces()) {
+            table.addCell(String.valueOf(item.position()));
+            table.addCell(item.piece().title());
+            table.addCell(item.piece().composer());
+            table.addCell(formatDuration(item.piece().duration()));
+        }
+        document.add(table);
+
+        document.add(new Paragraph("Durata totale: " + formatDuration(setlist.totalDurationSeconds())));
+        document.close();
+
+        return out.toByteArray();
+    }
+
 }

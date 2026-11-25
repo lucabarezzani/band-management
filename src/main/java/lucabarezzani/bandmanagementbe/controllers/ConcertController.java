@@ -2,6 +2,10 @@ package lucabarezzani.bandmanagementbe.controllers;
 
 import java.util.UUID;
 
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -40,7 +44,14 @@ public class ConcertController {
         return concertService.getSetlist(id);
     }
 
-    // TODO api PUBBLICA per esportare la scaletta del concerto in PDF
+    @GetMapping("/setlist/pdf")
+    public ResponseEntity<byte[]> getSetlistPdf(@PathVariable UUID id) {
+        byte[] pdf = concertService.generateSetlistPdf(id);
+        return ResponseEntity.ok()
+            .contentType(MediaType.APPLICATION_PDF)
+            .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("setlist.pdf").build().toString())
+            .body(pdf);
+    }
     
     @PostMapping 
     @PreAuthorize("hasRole('DIRECTOR')")
