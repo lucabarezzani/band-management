@@ -67,12 +67,12 @@ public class ServiceController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('DIRECTOR')")
-    public EventPayload updateService(@PathVariable UUID id, @RequestBody CreateServicePayload payload) {
+    public EventPayload updateService(@PathVariable UUID id, @RequestBody @Valid CreateServicePayload payload) {
         return serviceService.update(id,payload);
     }
 
     @PutMapping("/{id}/my-response")
-    public AttendanceResponsePayload submitResponse(@PathVariable UUID id, @RequestBody ResponsePayload payload, @AuthenticationPrincipal User user) {
+    public AttendanceResponsePayload submitResponse(@PathVariable UUID id, @RequestBody @Valid ResponsePayload payload, @AuthenticationPrincipal User user) {
        return attendanceService.submitResponse(id,payload,user);
     }
 }
