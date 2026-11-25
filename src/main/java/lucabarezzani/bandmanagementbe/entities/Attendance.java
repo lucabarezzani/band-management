@@ -64,6 +64,12 @@ public class Attendance {
         this.updatedAt = updatedAt;
     }
 
+    public Attendance(User user, Event event) {
+        this.id = new AttendanceId(user.getId(), event.getId());
+        this.user = user;
+        this.event = event;
+    }
+
     public AttendanceId getId() {
         return this.id;
     }

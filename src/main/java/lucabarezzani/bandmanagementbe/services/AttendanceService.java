@@ -52,13 +52,13 @@ public class AttendanceService {
         ServiceEvent event = seRepository.findById(eventId).orElseThrow(() -> new NotFoundException("service with id " + eventId + " is not found"));
 
         if (event.getResponseDeadline().isAfter(Instant.now())) {
-            Attendance attendance = attendanceRepository.findById(new AttendanceId(user.getId(), eventId)).orElse(new Attendance());
+            Attendance attendance = attendanceRepository.findById(new AttendanceId(user.getId(), eventId)).orElseGet(() -> new Attendance(user, event));
             attendance.setResponse(payload.response());
             attendance.setReason(payload.reason());
 
-            attendanceRepository.save(attendance);
+            Attendance updated = attendanceRepository.saveAndFlush(attendance);
             
-            return getAttendanceResponsePayload(attendance);
+            return getAttendanceResponsePayload(updated);
         }
         throw new BadRequestException("you cannot answer to this event: the dedline is in the past");
     }
