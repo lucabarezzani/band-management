@@ -18,8 +18,8 @@ public class WeatherService {
     private String url;
     private final RestClient restClient;
 
-    public WeatherService(RestClient.Builder builder, @Value("${openmeteo.url}") String url) {
-        this.restClient = builder.baseUrl(url).build();
+    public WeatherService(@Value("${openmeteo.url}") String url) {
+        this.restClient = RestClient.builder().baseUrl(url).build();
     }
 
     public OpenMeteoResponse.Hourly getHourlyForecast(double latitude, double longitude, Instant time) {

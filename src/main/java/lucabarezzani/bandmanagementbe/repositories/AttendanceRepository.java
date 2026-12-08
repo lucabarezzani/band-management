@@ -23,7 +23,7 @@ public interface AttendanceRepository extends JpaRepository<Attendance,Attendanc
     public List<Attendance> findByUserIdAndEventStartsAtGreaterThanEqualAndEventStartsAtLessThanOrderByEventStartsAtDesc(UUID userId, Instant from, Instant to);
 
     @Query("""
-        SELECT new lucabarezzani.bandmanagementbe.utils.payloads.responses.AttendanceStatsPayload.AttendanceStatRowPayload(
+        SELECT new lucabarezzani.bandmanagementbe.utils.payloads.responses.AttendanceStatsPayload$AttendanceStatRowPayload(
                 u.id, u.firstName, u.lastName, COUNT(a))
         FROM User u
         LEFT JOIN Attendance a ON a.user = u

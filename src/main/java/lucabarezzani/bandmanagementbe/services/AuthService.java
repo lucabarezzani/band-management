@@ -50,7 +50,6 @@ public class AuthService {
 
     @Transactional
     public UserPayload register(RegisterRequestPayload request) {
-        // Sostituisci ResponseStatusException con le tue eccezioni di dominio, se le hai già.
         if (userRepository.existsByUsername(request.username())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already in use");
         }
@@ -67,9 +66,7 @@ public class AuthService {
         user.setPhone(request.phone());
         user.setRole(ApplicationRoleEnum.MUSICIAN);
         user.setActive(true);
-        user.assignInstrument(instrument, userRepository.findMaxSectionOrder(instrument.getId())
-            .orElseThrow(() -> new RuntimeException("Instrument id not valid")) 
-            + 1);
+        user.assignInstrument(instrument, userRepository.findMaxSectionOrder(instrument.getId()).orElse(0) + 1);
 
         User saved = userRepository.save(user);
         

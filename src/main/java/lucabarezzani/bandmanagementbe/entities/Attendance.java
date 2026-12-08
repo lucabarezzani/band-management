@@ -15,6 +15,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
 import lucabarezzani.bandmanagementbe.utils.AttendanceId;
 import lucabarezzani.bandmanagementbe.utils.enums.ResponseEnum;
@@ -26,11 +27,13 @@ public class Attendance {
     @EmbeddedId 
     private AttendanceId id = new AttendanceId();
 
+    @MapsId("userId")
     @ManyToOne 
     @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn (nullable = false, name = "user_id")
     private User user;
 
+    @MapsId("eventId")
     @ManyToOne 
     @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn (nullable = false, name = "event_id")
