@@ -59,7 +59,7 @@ public class PieceService {
     }
 
     public Page<PiecePayload> search(PieceFilters pf, Pageable pageable) {
-        return pieceRepository.search(pf.composer(), pf.arranger(), toLikePattern(pf.title()), pageable).map(this::getPiecePayload);
+        return pieceRepository.search(toLikePattern(pf.composer()), toLikePattern(pf.arranger()), toLikePattern(pf.title()), pageable).map(this::getPiecePayload);
     }
 
     public PiecePayload findById(UUID id) {
