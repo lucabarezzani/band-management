@@ -38,6 +38,7 @@ public class PieceController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('DIRECTOR')")
     public Page<PiecePayload> getPieces(
         @Valid PieceFilters pieceFilters, 
         Pageable pageable) {
@@ -45,6 +46,7 @@ public class PieceController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('DIRECTOR')")
     public PiecePayload getPiece(@PathVariable UUID id) {
         return pieceService.findById(id);
     }
