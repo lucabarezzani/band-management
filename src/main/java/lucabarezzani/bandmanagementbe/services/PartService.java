@@ -128,21 +128,18 @@ public class PartService {
     @Transactional 
     public void deletePart(UUID partId) {
         Part found = partRepository.findById(partId).orElseThrow(() -> new NotFoundException("part not found: " + partId));
+        String publicId = found.getPdfPublicId();
+
+        partRepository.delete(found);
+        partRepository.flush();
+
         try {
-            if (found.getPdfPublicId() != null) {
+            if (publicId != null) {
                 cloudinary.uploader().destroy(found.getPdfPublicId(), ObjectUtils.emptyMap());
             }
         } catch (IOException ex) {
             ex.printStackTrace();
             throw new RuntimeException("error while deleting pdf");
-            
         }
-
-        try {
-            partRepository.delete(found);
-        } catch (Exception ex) {
-            throw new DeleteException(ex.getMessage());
-        }
-
     }
 }

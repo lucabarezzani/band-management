@@ -41,6 +41,7 @@ public class PartAssignment {
     private ConcertPiece concertPiece;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)  
     @JoinColumn (name ="part_id")
     private Part part;
 

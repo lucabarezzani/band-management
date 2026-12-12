@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.PatchMapping;
 
 
 @RestController 
-@RequestMapping("/api/concerts/")
+@RequestMapping("/api/concerts")
 public class ConcertController {
     
     private ConcertService concertService;

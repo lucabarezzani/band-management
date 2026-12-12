@@ -83,7 +83,7 @@ public class ServiceEventService {
             if (found.getStatus().equals(ServiceStatusEnum.IN_ATTESA)) {
                 long attendance = attendanceRepository.countByEventIdAndResponse(serviceId, ResponseEnum.SI);
 
-                found.setStatus(found.getQuorum() < attendance ? ServiceStatusEnum.ANNULLATO : ServiceStatusEnum.CONFERMATO);
+                found.setStatus(found.getQuorum() < attendance ? ServiceStatusEnum.CONFERMATO : ServiceStatusEnum.ANNULLATO);
 
                 ServiceEvent updated = serviceRepository.saveAndFlush(found);
                 return eventService.getEventPayload(updated);

@@ -1,6 +1,8 @@
 package lucabarezzani.bandmanagementbe.services;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -15,6 +17,7 @@ import com.cloudinary.utils.ObjectUtils;
 import jakarta.annotation.Resource;
 import jakarta.transaction.Transactional;
 import lucabarezzani.bandmanagementbe.entities.Piece;
+import lucabarezzani.bandmanagementbe.repositories.PartRepository;
 import lucabarezzani.bandmanagementbe.repositories.PieceRepository;
 import lucabarezzani.bandmanagementbe.utils.PieceFilters;
 import lucabarezzani.bandmanagementbe.utils.exceptions.BadRequestException;
@@ -27,12 +30,14 @@ import lucabarezzani.bandmanagementbe.utils.payloads.responses.PiecePayload;
 public class PieceService {
 
     private final PieceRepository pieceRepository;
+    private final PartRepository partRepository;
 
     @Resource 
     private Cloudinary cloudinary;
 
-    public PieceService(PieceRepository pieceRepository) {
+    public PieceService(PieceRepository pieceRepository, PartRepository partRepository) {
         this.pieceRepository = pieceRepository;
+        this.partRepository = partRepository;
     }
 
     protected PiecePayload getPiecePayload(Piece piece) {
@@ -92,10 +97,22 @@ public class PieceService {
     @Transactional 
     public void deletePiece(UUID id) {
         Piece found = pieceRepository.findById(id).orElseThrow(() -> new NotFoundException("piece not found: " + id));
-        try {
-            pieceRepository.delete(found);
-        } catch (Exception ex) {
-            throw new DeleteException(ex.getMessage());
+
+        List<String> publicIds = new ArrayList<>();
+        if (found.getScorePublicId() != null) publicIds.add(found.getScorePublicId());
+        partRepository.findByPieceId(id).forEach(p -> {
+            if (p.getPdfPublicId() != null) publicIds.add(p.getPdfPublicId());
+        });
+
+        pieceRepository.delete(found);
+        pieceRepository.flush();
+
+        for (String publicId : publicIds) {
+            try {
+                cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
+            } catch (IOException ex) {
+                ex.printStackTrace();
+            }
         }
     }
 
