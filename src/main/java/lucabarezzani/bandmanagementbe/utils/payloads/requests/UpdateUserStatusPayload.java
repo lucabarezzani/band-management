@@ -4,5 +4,5 @@ import jakarta.validation.constraints.NotNull;
 
 public record UpdateUserStatusPayload(
     @NotNull(message = "active is required")
-    boolean active
+    Boolean active
 ) {}

@@ -5,6 +5,7 @@ import java.util.UUID;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import lucabarezzani.bandmanagementbe.utils.enums.ApplicationRoleEnum;
 
@@ -22,6 +23,7 @@ public record UpdateUserPayload(
     @Pattern(regexp = "^\\+?[0-9]{6,15}$", message = "telephone number not valid")
     String phone,
     
+    @NotNull(message = "role is required")
     ApplicationRoleEnum role,
     UUID instrumentId
 ) {

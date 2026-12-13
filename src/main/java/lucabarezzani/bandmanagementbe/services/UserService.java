@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -147,8 +148,10 @@ public class UserService {
         toUpdate.setPhone(payload.phone());
         toUpdate.setRole(payload.role());
 
-        if (payload.instrumentId() == null || !toUpdate.getInstrument().getId().equals(payload.instrumentId())) {
-            Instrument oldInstrument = toUpdate.getInstrument();
+        Instrument oldInstrument = toUpdate.getInstrument();
+        UUID oldId = oldInstrument != null ? oldInstrument.getId() : null;
+        // Objects.equals() gestisce i null
+        if (!Objects.equals(oldId, payload.instrumentId())) {
             Instrument instrument = payload.instrumentId() != null
                 ? instrumentService.findById(payload.instrumentId())
                 : null;
@@ -158,7 +161,7 @@ public class UserService {
             toUpdate.assignInstrument(instrument, order);
 
             // la sezione vecchia deve essere ricompattata
-            compactSection(oldInstrument.getId());
+            if (oldInstrument != null) compactSection(oldInstrument.getId());
         }
 
         User saved = userRepository.saveAndFlush(toUpdate);
@@ -220,15 +223,19 @@ public class UserService {
                 .orElseThrow(() -> new NotFoundException("User not found: " + userId));
         
         if (payload.active() == user.isEnabled()) throw new RuntimeException("User's " + user.getId() + " status is already " + user.isEnabled());
+
         user.setActive(payload.active());
-        if (payload.active() == false)
+
+        if (!payload.active())
             user.changeSectionOrder(null);
-        else
+        else {
             // questo perché se viene riattivato bisogna ripopolargli il sectionOrder
-            user.assignInstrument(user.getInstrument(),null);
+            if (user.getInstrument() != null)
+                user.assignInstrument(user.getInstrument(), userRepository.findMaxSectionOrder(user.getInstrument().getId()).orElse(0) + 1);
+        }
         userRepository.saveAndFlush(user);
 
-        compactSection(user.getInstrument().getId());
+        if (user.getInstrument() != null) compactSection(user.getInstrument().getId());
 
         return getUserPayload(user);
     }

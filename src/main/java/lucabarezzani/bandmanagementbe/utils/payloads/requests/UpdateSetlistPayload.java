@@ -12,7 +12,7 @@ import jakarta.validation.constraints.Size;
 
 public record UpdateSetlistPayload(
         @NotNull(message = "pieceIds is required")
-        @Size(max = 20, message = "a setlist can contain at most 50 pieces")
+        @Size(max = 20, message = "a setlist can contain at most 20 pieces")
         List<@NotNull(message = "pieceIds must not contain null values") UUID> pieceIds
 ) {
     @JsonIgnore

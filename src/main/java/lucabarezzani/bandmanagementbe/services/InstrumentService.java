@@ -3,12 +3,14 @@ package lucabarezzani.bandmanagementbe.services;
 import java.util.List;
 import java.util.UUID;
 
+import lucabarezzani.bandmanagementbe.repositories.UserRepository;
 import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
 import lucabarezzani.bandmanagementbe.entities.Instrument;
 import lucabarezzani.bandmanagementbe.repositories.InstrumentRepository;
 import lucabarezzani.bandmanagementbe.utils.enums.SectionEnum;
+import lucabarezzani.bandmanagementbe.utils.exceptions.BadRequestException;
 import lucabarezzani.bandmanagementbe.utils.exceptions.DeleteException;
 import lucabarezzani.bandmanagementbe.utils.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.CreateInstrumentPayload;
@@ -17,10 +19,12 @@ import lucabarezzani.bandmanagementbe.utils.payloads.responses.InstrumentPayload
 
 @Service 
 public class InstrumentService {
+    private final UserRepository userRepository;
     private final InstrumentRepository instrumentRepository;
 
-    public InstrumentService(InstrumentRepository instrumentRepository) {
+    public InstrumentService(InstrumentRepository instrumentRepository, UserRepository userRepository) {
         this.instrumentRepository = instrumentRepository;
+        this.userRepository = userRepository;
     }
 
     private InstrumentPayload getInstrumentPayload(Instrument i) {
@@ -77,6 +81,7 @@ public class InstrumentService {
         Instrument instrument = instrumentRepository.findById(instrumentId)
             .orElseThrow(() -> new NotFoundException("instrument with id " + instrumentId + " not found"));
         try {
+            if (userRepository.existsByInstrumentId(instrumentId)) throw new BadRequestException("instrument assigned to some members");
             instrumentRepository.delete(instrument);
         } catch (Exception ex) {
             throw new DeleteException(ex.getMessage());

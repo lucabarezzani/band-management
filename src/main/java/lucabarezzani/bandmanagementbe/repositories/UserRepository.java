@@ -13,8 +13,6 @@ import org.springframework.data.repository.query.Param;
 
 import lucabarezzani.bandmanagementbe.entities.User;
 import lucabarezzani.bandmanagementbe.utils.enums.ApplicationRoleEnum;
-import lucabarezzani.bandmanagementbe.utils.enums.ResponseEnum;
-import lucabarezzani.bandmanagementbe.utils.payloads.responses.AttendanceStatsPayload;
 
 public interface UserRepository extends JpaRepository<User,UUID> {
 
@@ -55,4 +53,6 @@ public interface UserRepository extends JpaRepository<User,UUID> {
     public List<User> findByActiveTrueAndInstrumentIsNotNullOrderBySectionOrderAsc();
 
     public long countByActiveTrue();
+
+    public boolean existsByInstrumentId(UUID instrumentId);
 }

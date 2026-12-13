@@ -89,7 +89,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ResponseEntity<ErrorResponsePayload> handleNotReadable(HttpMessageNotReadableException ex) {
-        System.out.println("Causa: " + (ex.getCause() == null ? "nessuna" : ex.getCause()));
         ErrorResponsePayload body = null;
 
         if (ex.getCause() instanceof InvalidFormatException ife) {
@@ -192,7 +191,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(value = DataIntegrityViolationException.class, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ResponseEntity<ErrorResponsePayload> handlePSQLException(DataIntegrityViolationException ex) {
-        System.out.println(ex);
         String message = ex.getMessage();
         if (message.contains("users_username_key") && message.contains("already exists"))
             message = "An user with the same username already exists";
@@ -210,7 +208,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(value = RuntimeException.class, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ResponseEntity<ErrorResponsePayload> handleRuntimeException(RuntimeException ex) {
-        System.out.println(ex);
         String message = ex.getMessage();
         ErrorResponsePayload body = new ErrorResponsePayload(message, Instant.now());
 
@@ -223,7 +220,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(value = ExternalServiceException.class, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.BAD_GATEWAY)
     public ResponseEntity<ErrorResponsePayload> handleExternalServiceException(ExternalServiceException ex) {
-        System.out.println(ex);
         String message = ex.getMessage();
         ErrorResponsePayload body = new ErrorResponsePayload(message, Instant.now());
 

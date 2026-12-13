@@ -167,7 +167,7 @@ public class EventService {
             : List.of(toEntityClass(ef.type()));
 
         Instant from = ef.from() != null ? ef.from().atStartOfDay(Constants.BAND_ZONE).toInstant() : Constants.MIN_DATE.atStartOfDay(Constants.BAND_ZONE).toInstant();
-        Instant to = ef.to() != null ? ef.to().atStartOfDay(Constants.BAND_ZONE).toInstant() : Constants.MAX_DATE.atStartOfDay(Constants.BAND_ZONE).toInstant();
+        Instant to = ef.to() != null ? ef.to().plusDays(1).atStartOfDay(Constants.BAND_ZONE).toInstant() : Constants.MAX_DATE.atStartOfDay(Constants.BAND_ZONE).toInstant();
 
         return eventRepository.search(types, from, to, pageable).map(this::getEventPayload);
     }
@@ -184,7 +184,7 @@ public class EventService {
 
     public byte[] getConfirmedEventPdf(LocalDate from, LocalDate to) {
         Instant fromInstant = from != null ? from.atStartOfDay(Constants.BAND_ZONE).toInstant() : Constants.MIN_DATE.atStartOfDay(Constants.BAND_ZONE).toInstant();
-        Instant toInstant = to != null ? to.atStartOfDay(Constants.BAND_ZONE).toInstant() : Constants.MAX_DATE.atStartOfDay(Constants.BAND_ZONE).toInstant();
+        Instant toInstant = to != null ? to.plusDays(1).atStartOfDay(Constants.BAND_ZONE).toInstant() : Constants.MAX_DATE.atStartOfDay(Constants.BAND_ZONE).toInstant();
         
         List<Concert> upcomingConcerts = concertRepository.findByStartsAtGreaterThanEqualAndStartsAtLessThanOrderByStartsAtAsc(fromInstant, toInstant);
         List<ServiceEvent> upcomingEvents = serviceRepository.findByStatusAndStartsAtGreaterThanEqualAndStartsAtLessThanOrderByStartsAtAsc(ServiceStatusEnum.CONFERMATO, fromInstant, toInstant);

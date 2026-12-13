@@ -60,7 +60,7 @@ public class PartService {
             new NotFoundException("instrument not found: " + payload.instrumentId()));
 
         if (!partRepository.existsByPieceIdAndInstrumentIdAndVoice(pieceId, instrument.getId(), payload.voice())) {
-            if (payload.file().getContentType().equals("application/pdf")) {
+            if ("application.pdf".equals(payload.file().getContentType())) {
                 try {
                     if (!payload.file().isEmpty()) {
                         Map uploaded = cloudinary.uploader().upload(payload.file().getBytes(), ObjectUtils.asMap(
@@ -90,7 +90,7 @@ public class PartService {
     }
 
     public List<PartPayload> getParts(UUID pieceId) {
-        Piece piece = pieceRepository.findById(pieceId).orElseThrow(() -> new NotFoundException("piece not found: " + pieceId));
+        if(!pieceRepository.existsById(pieceId)) throw new NotFoundException("piece not found: " + pieceId);
 
         return partRepository.findByPieceId(pieceId).stream().map(p -> getPartPayload(p)).toList();
     }

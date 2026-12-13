@@ -224,6 +224,6 @@ public class PartAssignmentService {
         if (!concertRepository.existsById(concertId))
             throw new NotFoundException("concert with id " + concertId + " is not found");
 
-        return paRepository.findMyParts(user.getId(), concertId).stream().map(this::getAssignmentPayload).toList();
+        return paRepository.findMyParts(concertId, user.getId()).stream().map(this::getAssignmentPayload).toList();
     }
 }

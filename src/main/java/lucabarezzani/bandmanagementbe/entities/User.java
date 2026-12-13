@@ -74,7 +74,6 @@ public class User implements UserDetails {
     private Boolean active;
 
     @ManyToOne (fetch = FetchType.LAZY)
-    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn (nullable = true, name = "instrument_id") // nullable perché un utente potrebbe non suonare (vedi il maestro o l'admin)
     private Instrument instrument;
 

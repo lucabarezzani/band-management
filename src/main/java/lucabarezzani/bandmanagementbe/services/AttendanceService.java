@@ -81,7 +81,7 @@ public class AttendanceService {
 
     public List<AttendanceResponsePayload> getMyResponses(User user, LocalDate from, LocalDate to) {
         Instant fromI = from != null ? from.atStartOfDay(Constants.BAND_ZONE).toInstant() : Constants.MIN_DATE.atStartOfDay(Constants.BAND_ZONE).toInstant();
-        Instant toI = to != null ? to.atStartOfDay(Constants.BAND_ZONE).toInstant() : Constants.MAX_DATE.atStartOfDay(Constants.BAND_ZONE).toInstant();
+        Instant toI = to != null ? to.plusDays(1).atStartOfDay(Constants.BAND_ZONE).toInstant() : Constants.MAX_DATE.atStartOfDay(Constants.BAND_ZONE).toInstant();
         
         return attendanceRepository.findByUserIdAndEventStartsAtGreaterThanEqualAndEventStartsAtLessThanOrderByEventStartsAtDesc(user.getId(), fromI, toI)
                 .stream().map(this::getAttendanceResponsePayload).toList();

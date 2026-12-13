@@ -95,6 +95,7 @@ public class ConcertService {
         return new SetlistPayload(found.getId(), found.getTitle(), totalSeconds, items);
     }
 
+    @Transactional
     public SetlistPayload updateSetlist(UUID concertId, UpdateSetlistPayload payload) {
         Concert found = concertRepository.findById(concertId).orElseThrow(() -> new NotFoundException("concert with id " + concertId +  " is not found"));
 
@@ -189,7 +190,7 @@ public class ConcertService {
         }
         document.add(table);
 
-        document.add(new Paragraph("Durata totale: " + formatDuration(setlist.totalDurationSeconds())));
+        document.add(new Paragraph("Total duration: " + formatDuration(setlist.totalDurationSeconds())));
         document.close();
 
         return out.toByteArray();

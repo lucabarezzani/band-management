@@ -54,7 +54,6 @@ public abstract class Event {
     private String notes;
 
     @ManyToOne (fetch = FetchType.LAZY)
-    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn (nullable = false, name = "created_by")
     private User createdBy;
 

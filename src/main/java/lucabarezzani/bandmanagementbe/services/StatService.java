@@ -50,7 +50,7 @@ public class StatService {
     public AttendanceStatsPayload getAttendanceStats(AttendanceStatsFilter asf) {
         Instant now = Instant.now();
         Instant from = asf.from() != null ? asf.from().atStartOfDay(Constants.BAND_ZONE).toInstant() : Constants.MIN_DATE.atStartOfDay(Constants.BAND_ZONE).toInstant();
-        Instant to = asf.to() != null ? asf.to().atStartOfDay(Constants.BAND_ZONE).toInstant() : Constants.MAX_DATE.atStartOfDay(Constants.BAND_ZONE).toInstant();
+        Instant to = asf.to() != null ? asf.to().plusDays(1).atStartOfDay(Constants.BAND_ZONE).toInstant() : Constants.MAX_DATE.atStartOfDay(Constants.BAND_ZONE).toInstant();
 
         long closedServices = serviceRepository.countByResponseDeadlineBeforeAndStartsAtGreaterThanEqualAndStartsAtLessThan(now, from, to);
 

@@ -121,7 +121,7 @@ public class PieceService {
         Piece found = pieceRepository.findById(id).orElseThrow(() -> new NotFoundException("piece not found: " + id));
 
         String oldPublicId = found.getScorePublicId();
-        if (file.getContentType().equals("application/pdf")) {
+        if ("application/pdf".equals(file.getContentType())) {
             try{
                 if (file.getBytes().length > 0) {
                     Map uploaded = cloudinary.uploader().upload(file.getBytes(), ObjectUtils.asMap("folder", "band-management/scores", "resource_type", "auto"));
