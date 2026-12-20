@@ -23,8 +23,8 @@ public interface CreateEventPayload {
     }
 
     @JsonIgnore
-    @AssertTrue(message = "latitude and longitude must be both present or both absent")
+    @AssertTrue(message = "latitude and longitude must be both present")
     default boolean isCoordinatesValid() {
-        return (latitude() == null) == (longitude() == null);
+        return (latitude() == null) || (longitude() == null);
     }
 }

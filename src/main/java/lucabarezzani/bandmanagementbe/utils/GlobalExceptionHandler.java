@@ -68,7 +68,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponsePayload> handleAccessDenied(AccessDeniedException e) {
         ErrorResponsePayload body = new ErrorResponsePayload("You don't have permission to perform this operation", Instant.now());
 
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
             .contentType(MediaType.APPLICATION_JSON)
             .body(body);
     }

@@ -6,6 +6,7 @@ import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lucabarezzani.bandmanagementbe.utils.enums.ApplicationRoleEnum;
 
 public record CreateUserPayload (
@@ -17,6 +18,7 @@ public record CreateUserPayload (
     String email,
 
     @NotBlank(message = "password is required")
+    @Size(min = 8, message = "password must be at least 8 chars long")
     String password,
 
     @NotBlank(message = "firstName is required")

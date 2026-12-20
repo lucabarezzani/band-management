@@ -18,6 +18,7 @@ import lucabarezzani.bandmanagementbe.utils.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.ResponsePayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.AttendanceResponsePayload;
 import lucabarezzani.bandmanagementbe.utils.Constants;
+import lucabarezzani.bandmanagementbe.utils.enums.ServiceStatusEnum;
 
 @Service 
 public class AttendanceService {
@@ -51,7 +52,7 @@ public class AttendanceService {
     public AttendanceResponsePayload submitResponse(UUID eventId, ResponsePayload payload, User user) {
         ServiceEvent event = seRepository.findById(eventId).orElseThrow(() -> new NotFoundException("service with id " + eventId + " is not found"));
 
-        if (event.getResponseDeadline().isAfter(Instant.now())) {
+        if (event.getResponseDeadline().isAfter(Instant.now()) && event.getStatus().equals(ServiceStatusEnum.IN_ATTESA)) {
             Attendance attendance = attendanceRepository.findById(new AttendanceId(user.getId(), eventId)).orElseGet(() -> new Attendance(user, event));
             attendance.setResponse(payload.response());
             attendance.setReason(payload.reason());
@@ -60,7 +61,7 @@ public class AttendanceService {
             
             return getAttendanceResponsePayload(updated);
         }
-        throw new BadRequestException("you cannot answer to this event: the dedline is in the past");
+        throw new BadRequestException("you cannot answer to this event: the dedline is in the past or the event has already been confirmed/rejected");
     }
 
     public AttendanceResponsePayload getMyResponse(UUID eventId, User user) {

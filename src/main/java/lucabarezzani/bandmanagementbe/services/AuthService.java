@@ -14,6 +14,8 @@ import lucabarezzani.bandmanagementbe.repositories.InstrumentRepository;
 import lucabarezzani.bandmanagementbe.repositories.UserRepository;
 import lucabarezzani.bandmanagementbe.security.TokenTools;
 import lucabarezzani.bandmanagementbe.utils.enums.ApplicationRoleEnum;
+import lucabarezzani.bandmanagementbe.utils.exceptions.AlreadyExistsException;
+import lucabarezzani.bandmanagementbe.utils.exceptions.NotFoundException;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.auth.LoginRequestPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.requests.auth.RegisterRequestPayload;
 import lucabarezzani.bandmanagementbe.utils.payloads.responses.UserPayload;
@@ -51,11 +53,11 @@ public class AuthService {
     @Transactional
     public UserPayload register(RegisterRequestPayload request) {
         if (userRepository.existsByUsername(request.username())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already in use");
+            throw new AlreadyExistsException("Username already in use");
         }
 
         Instrument instrument = instrumentRepository.findById(request.instrumentId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Instrument not found"));
+                .orElseThrow(() -> new NotFoundException("Instrument not found"));
 
         User user = new User();
         user.setUsername(request.username());

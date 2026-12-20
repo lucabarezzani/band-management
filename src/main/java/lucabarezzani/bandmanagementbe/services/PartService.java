@@ -60,7 +60,7 @@ public class PartService {
             new NotFoundException("instrument not found: " + payload.instrumentId()));
 
         if (!partRepository.existsByPieceIdAndInstrumentIdAndVoice(pieceId, instrument.getId(), payload.voice())) {
-            if ("application.pdf".equals(payload.file().getContentType())) {
+            if ("application/pdf".equals(payload.file().getContentType())) {
                 try {
                     if (!payload.file().isEmpty()) {
                         Map uploaded = cloudinary.uploader().upload(payload.file().getBytes(), ObjectUtils.asMap(

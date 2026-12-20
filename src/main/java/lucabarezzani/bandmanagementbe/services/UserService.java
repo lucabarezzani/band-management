@@ -226,7 +226,7 @@ public class UserService {
 
         user.setActive(payload.active());
 
-        if (!payload.active())
+        if (!payload.active() && user.getInstrument() != null)
             user.changeSectionOrder(null);
         else {
             // questo perché se viene riattivato bisogna ripopolargli il sectionOrder

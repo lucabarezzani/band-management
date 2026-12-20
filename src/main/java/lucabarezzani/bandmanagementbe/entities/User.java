@@ -49,7 +49,7 @@ public class User implements UserDetails {
     @Column (nullable = false, name = "last_name", length = 50) // 50 per gestire doppi cognomi
     private String lastName;
 
-    @Column (nullable = true, length = 15) // prefisso internazionale + numero
+    @Column (nullable = true, length = 16) // prefisso internazionale + numero
     private String phone;
 
     @Column (nullable = true, name = "avatar_url") // nullable perché prevedo di poterla caricare successivamente
